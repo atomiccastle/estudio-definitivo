@@ -22,4 +22,6 @@ Después, en una conversación nueva de Claude Code, pide por ejemplo: «Dame 5 
 | [codigo/vista-previa/](codigo/vista-previa) | Para ver el borrador y dejar notas sobre el cuadro |
 | [codigo/youtube/](codigo/youtube) | Investigar temas en YouTube y medir tus videos en YouTube, Facebook, Instagram y TikTok |
 
-No trae voces, música, claves ni el logo del canal: cada quien pone lo suyo. Créditos en [CREDITOS.md](CREDITOS.md).
+No trae voces, música, claves ni el logo del canal: cada quien pone lo suyo.
+
+Licencia [MIT](LICENSE): puedes usarla y modificarla si conservas el crédito. Lo que viene de otros autores está en [CREDITOS.md](CREDITOS.md) con su propia licencia.
