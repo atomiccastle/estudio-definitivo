@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vista previa</title>
+<style>
+  :root {
+    --bg: #101219; --panel: #191c26; --panel2: #20242f; --line: #2a2f3e; --text: #eef0f6; --dim: #9aa1b5;
+    --accent: #FFC81A; --ink: #1B2340; --done: #4fd18b; --danger: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+  button { font: inherit; color: inherit; }
+  #main { flex: 1; min-height: 0; display: flex; }
+  #left { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  #stage { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; padding: 12px 16px 6px; }
+  #frame { position: relative; overflow: hidden; background: #000; box-shadow: 0 10px 40px rgba(0,0,0,.5); border-radius: 6px; }
+  #frame iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #000; }
+  #marker { position: absolute; inset: 0; pointer-events: none; }
+  #marker.edit { pointer-events: auto; cursor: crosshair; }
+  #marker svg { width: 100%; height: 100%; display: block; }
+  #badge { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.7); color: #fff; font-size: 13px; padding: 5px 12px; border-radius: 99px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; z-index: 3; }
+  #badge.on { opacity: 1; }
+  #error { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; background: rgba(40,8,12,.92); color: #ffd6d6; font: 14px/1.5 Consolas, monospace; white-space: pre-wrap; z-index: 4; }
+  #error.on { display: flex; }
+  #say { min-height: 64px; padding: 4px 24px 10px; text-align: center; font-size: 22px; line-height: 1.35; font-weight: 600; color: var(--dim); display: flex; align-items: center; justify-content: center; }
+  #say .done { color: var(--text); } #say .now { color: var(--accent); }
+  #say .none { font-size: 14px; font-weight: 400; }
+
+  /* ----- panel de notas ----- */
+  #panel { width: 400px; flex: none; background: var(--panel); border-left: 1px solid var(--line); display: none; flex-direction: column; min-height: 0; }
+  body.notes #panel { display: flex; }
+  #phead { display: flex; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); gap: 8px; }
+  #phead h2 { margin: 0; font-size: 18px; flex: 1; }
+  .ibtn { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+  .ibtn:hover { background: var(--panel2); }
+  #compose { padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--panel2); display: none; }
+  body.composing #compose { display: block; }
+  #ctime { font: 700 16px Consolas, monospace; color: var(--accent); }
+  #cscene { font-size: 13px; color: var(--text); margin-left: 6px; }
+  #cvoice { font-size: 13px; color: var(--dim); margin: 4px 0 8px; font-style: italic; min-height: 1em; }
+  #para { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  #para button { border: 1px solid var(--line); background: var(--panel); border-radius: 99px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+  #para button.on { background: var(--accent); color: var(--ink); border-color: var(--accent); font-weight: 700; }
+  #mrow { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--dim); margin-bottom: 8px; }
+  #mrow b { color: var(--text); font-weight: 600; }
+  #ctext { width: 100%; min-height: 76px; resize: vertical; background: #0d0f15; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: 15px/1.4 "Segoe UI", sans-serif; }
+  #ctext:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  #crow { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  #mic.on { background: var(--danger); border-color: var(--danger); color: #fff; }
+  #save { margin-left: auto; background: var(--accent); color: var(--ink); border: 0; border-radius: 8px; padding: 7px 14px; font-weight: 700; cursor: pointer; }
+  .hint { font-size: 12px; color: var(--dim); margin-top: 6px; }
+  #newnote { margin: 12px 14px 0; background: var(--accent); color: var(--ink); border: 0; border-radius: 8px; padding: 8px; font-weight: 700; cursor: pointer; }
+  body.composing #newnote { display: none; }
+  #tabs { display: flex; gap: 4px; padding: 10px 14px 6px; }
+  #tabs button { flex: 1; border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 5px 4px; font-size: 13px; cursor: pointer; }
+  #tabs button.on { background: var(--panel2); border-color: var(--dim); font-weight: 700; }
+  #list { flex: 1; overflow-y: auto; padding: 4px 14px 14px; }
+  .note { display: flex; gap: 10px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; cursor: pointer; background: var(--panel); }
+  .note:hover { border-color: var(--dim); }
+  .note.sel { border-color: var(--accent); }
+  .note.hecha { opacity: .65; }
+  .note img { width: 54px; height: 96px; object-fit: cover; border-radius: 6px; background: #000; flex: none; }
+  .note .body { flex: 1; min-width: 0; }
+  .note .top { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+  .note .tm { font: 700 13px Consolas, monospace; color: var(--accent); }
+  .note .pa { font-size: 11px; background: var(--panel2); border: 1px solid var(--line); border-radius: 99px; padding: 1px 7px; }
+  .note .sc { font-size: 12px; color: var(--dim); }
+  .note .tx { font-size: 14px; margin: 4px 0; white-space: pre-wrap; word-wrap: break-word; }
+  .note .mv { font-size: 11px; color: var(--accent); }
+  .note .acts { display: flex; gap: 4px; }
+  .note .acts button { font-size: 12px; padding: 2px 8px; }
+  .empty { color: var(--dim); font-size: 14px; text-align: center; padding: 20px 0; }
+
+  /* ----- barra ----- */
+  #bar { background: var(--panel); border-top: 1px solid var(--line); padding: 10px 16px 14px; }
+  #row { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  #play { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: var(--ink); cursor: pointer; display: grid; place-items: center; flex: none; }
+  #play svg { width: 20px; height: 20px; fill: currentColor; }
+  #time { font: 600 18px Consolas, "Cascadia Mono", monospace; letter-spacing: .5px; white-space: nowrap; }
+  #time .tot { color: var(--dim); }
+  #scene { margin-left: auto; font-weight: 700; font-size: 15px; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+  #notesbtn { border: 1px solid var(--line); background: var(--panel2); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+  #notesbtn .n { background: var(--accent); color: var(--ink); border-radius: 99px; padding: 0 7px; margin-left: 4px; font-size: 12px; }
+  #track { position: relative; height: 38px; cursor: pointer; touch-action: none; user-select: none; }
+  #rail { position: absolute; left: 0; right: 0; top: 16px; height: 6px; background: var(--line); border-radius: 3px; }
+  #fill { position: absolute; left: 0; top: 16px; height: 6px; background: var(--accent); border-radius: 3px; width: 0; }
+  #head { position: absolute; top: 9px; width: 4px; height: 20px; margin-left: -2px; background: #fff; border-radius: 2px; box-shadow: 0 0 0 2px var(--ink); z-index: 2; }
+  .mark { position: absolute; top: 6px; width: 2px; height: 26px; margin-left: -1px; background: #fff; opacity: .55; }
+  .mark span { position: absolute; top: -4px; left: 5px; font-size: 11px; color: var(--dim); white-space: nowrap; pointer-events: none; }
+  .ndot { position: absolute; top: 26px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--accent); border: 2px solid var(--ink); cursor: pointer; z-index: 3; }
+  .ndot.hecha { background: var(--done); }
+  .ndot.sel { box-shadow: 0 0 0 3px #fff; }
+  #help { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  #help b { color: var(--text); font-weight: 600; }
+  @media (max-width: 900px) { #panel { width: 320px; } }
+</style>
+</head>
+<body>
+<div id="main">
+  <div id="left">
+    <div id="stage">
+      <div id="frame"><div id="marker"><svg id="msvg"></svg></div><div id="badge"></div><div id="error"></div></div>
+    </div>
+    <div id="say"></div>
+  </div>
+  <aside id="panel" aria-label="Notas">
+    <div id="phead"><h2>Notas</h2><button class="ibtn" id="pclose" title="Cerrar el panel">Cerrar</button></div>
+    <div id="compose">
+      <div><span id="ctime">00:00:00</span><span id="cscene"></span></div>
+      <div id="cvoice"></div>
+      <div id="para"></div>
+      <div id="mrow">Marca: <b id="mdesc">todo el cuadro</b><button class="ibtn" id="mclear">Quitar marca</button></div>
+      <textarea id="ctext" placeholder="¿Qué quieres que cambie?"></textarea>
+      <div id="crow">
+        <button class="ibtn" id="mic" title="Dictar en español de México">🎤 Dictar</button>
+        <button class="ibtn" id="ccancel">Cancelar</button>
+        <button id="save">Guardar</button>
+      </div>
+      <div class="hint">Arrastra sobre el video para marcar una zona o haz clic para un punto. <b>Enter</b> guarda · <b>Shift+Enter</b> salto de línea · <b>Tab</b> cambia «Para» · <b>Esc</b> cancela</div>
+    </div>
+    <button id="newnote">+ Nueva nota aquí (N)</button>
+    <div id="tabs"></div>
+    <div id="list"></div>
+  </aside>
+</div>
+<div id="bar">
+  <div id="row">
+    <button id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24" id="ico"><path d="M7 4l13 8-13 8z"/></svg></button>
+    <div id="time"><span id="cur">00:00:00</span> <span class="tot">/ <span id="tot">00:00:00</span></span></div>
+    <div id="scene"></div>
+    <button id="notesbtn" title="Dejar una nota en este momento (N)">Notas<span class="n" id="npend">0</span></button>
+  </div>
+  <div id="track" aria-label="Línea de tiempo"><div id="rail"></div><div id="fill"></div><div id="head"></div></div>
+  <div id="help"><b>Espacio</b> reproducir/pausa · <b>← →</b> un cuadro · <b>Shift + ← →</b> un segundo · <b>N</b> nota · clic o arrastra en la barra para moverte</div>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const frameEl = $('frame'), stage = $('stage'), track = $('track');
+const ICON_PLAY = '<path d="M7 4l13 8-13 8z"/>', ICON_PAUSE = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+const PARA = ['Animación', 'Guion', 'Texto en pantalla', 'Imagen', 'Audio'];
+const esc = s => String(s).replace(/[<&>"]/g, c => ({ '<': '&lt;', '&': '&amp;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let INFO = null, FPS = 30, DUR = 10, W = 1080, H = 1920;
+let fw = null, iframe = null, scenes = [], phrases = [];
+let t = 0, playing = false, startT = 0, startPerf = 0, dirty = true, scrubbing = false;
+const audio = new Audio(); audio.preload = 'auto';
+let audioDur = 0;
+
+const pad = n => String(n).padStart(2, '0');
+function fmt(sec) { const f = Math.round(sec * FPS), ff = f % FPS, s = Math.floor(f / FPS); return `${pad(Math.floor(s / 60))}:${pad(s % 60)}:${pad(ff)}`; }
+const snap = x => Math.round(x * FPS) / FPS;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+// ---------- memoria local (lugar, panel, borrador) ----------
+const KEY = k => 'vp:' + k + ':' + (INFO ? INFO.folder : '');
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(KEY(k)) || 'null'); } catch (e) { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem(KEY(k)) : localStorage.setItem(KEY(k), JSON.stringify(v)); } catch (e) { } },
+};
+function remember() { try { sessionStorage.setItem(KEY('t'), JSON.stringify({ t })); } catch (e) { } }
+function recall() { try { return JSON.parse(sessionStorage.getItem(KEY('t')) || 'null'); } catch (e) { return null; } }
+
+// ---------- cargar el video ----------
+function badge(txt, ms) { const b = $('badge'); b.textContent = txt; b.classList.add('on'); clearTimeout(badge.tm); if (ms) badge.tm = setTimeout(() => b.classList.remove('on'), ms); }
+function showError(msg) { const e = $('error'); e.textContent = msg; e.classList.toggle('on', !!msg); }
+function loadFilm() {
+  return new Promise(resolve => {
+    const f = document.createElement('iframe');
+    f.style.visibility = 'hidden'; f.width = 2400; f.height = 2400; f.tabIndex = -1;
+    f.src = '/film/index.html?v=' + Date.now();
+    const errors = [];
+    f.onload = () => {
+      const w = f.contentWindow;
+      w.addEventListener('error', e => errors.push(e.message + (e.filename ? `\n${e.filename.split('/film/')[1] || e.filename}:${e.lineno}` : '')));
+      w.addEventListener('unhandledrejection', e => errors.push(String(e.reason && (e.reason.stack || e.reason))));
+      // las teclas también funcionan si el foco quedó dentro del video
+      w.addEventListener('keydown', ev => onKey(ev));
+      const t0 = performance.now();
+      (function wait() {
+        if (w.READY && typeof w.renderOut === 'function') return resolve({ f, w, errors });
+        if (errors.length || performance.now() - t0 > 20000) return resolve({ f, w, errors: errors.length ? errors : ['El video no avisó que está listo (window.READY) en 20 segundos.'] });
+        setTimeout(wait, 30);
+      })();
+    };
+    frameEl.insertBefore(f, $('marker'));
+  });
+}
+function filmCanvas() { return fw ? [...fw.document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0] : null; }
+async function swapFilm() {
+  const { f, w, errors } = await loadFilm();
+  if (errors.length && !(w.READY && typeof w.renderOut === 'function')) { f.remove(); showError('El video tiene un error:\n\n' + errors.join('\n\n')); return false; }
+  showError('');
+  const old = iframe; iframe = f; fw = w;
+  const c = filmCanvas(); if (c) { W = c.width; H = c.height; }
+  f.width = W; f.height = H;
+  if (old) old.remove();
+  f.style.visibility = 'visible';
+  const sc = typeof w.VH_SCENES === 'function' ? w.VH_SCENES() : (w.VH_SCENES || w.SCENES || []);
+  scenes = (Array.isArray(sc) ? sc : []).filter(s => s && isFinite(s.t0)).sort((a, b) => a.t0 - b.t0);
+  fit(); return true;
+}
+async function loadInfo() {
+  INFO = await (await fetch('/api/info', { cache: 'no-store' })).json();
+  FPS = INFO.fps || 30;
+  document.title = 'Vista previa · ' + INFO.name;
+  buildPhrases();
+}
+function setAudio() {
+  if (!INFO.audio) { audio.removeAttribute('src'); audioDur = 0; return; }
+  audio.src = '/film/' + INFO.audio + '?v=' + Date.now();
+  audioDur = INFO.audioDur || 0;
+  audio.onloadedmetadata = () => { if (isFinite(audio.duration)) { audioDur = audio.duration; setDur(); } };
+}
+function setDur() {
+  const lastScene = scenes.length ? Math.max(...scenes.map(s => +s.t1 || 0)) : 0;
+  DUR = INFO.dur || Math.max(audioDur || 0, lastScene) || 10;
+  $('tot').textContent = fmt(DUR);
+  drawMarks(); drawDots();
+}
+const sceneAt = x => { const s = scenes.filter(s => x >= s.t0).pop(); return s ? s.name || '' : ''; };
+
+// ---------- texto de la voz ----------
+function buildPhrases() {
+  phrases = [];
+  const ws = (INFO.words || []).filter(w => w && isFinite(w[0]));
+  if (INFO.phrases) { phrases = ws.map(w => ({ s: +w[0], e: +w[1], words: [[+w[0], +w[1], String(w[2])]] })); return; }
+  let cur = null;
+  for (const w of ws) {
+    const gap = cur ? w[0] - cur.e : 0;
+    if (!cur || gap > 0.6 || cur.words.length >= 12 || /[.?!…:]$/.test(cur.words[cur.words.length - 1][2])) { cur = { s: +w[0], e: +w[1], words: [] }; phrases.push(cur); }
+    cur.words.push([+w[0], +w[1], String(w[2])]); cur.e = +w[1];
+  }
+}
+const phraseAt = x => phrases.find(p => x >= p.s && x < p.e) || [...phrases].reverse().find(p => x >= p.e && x < p.e + 0.4) || phrases.find(p => x >= p.s - 0.15 && x < p.s);
+const voiceAt = x => { const p = phraseAt(x); return p ? p.words.map(w => w[2]).join(' ') : ''; };
+let lastSay = '';
+function drawSay() {
+  let html;
+  if (!phrases.length) html = '<span class="none">Este video todavía no tiene texto de la voz (pon un words.json o un .srt en su carpeta).</span>';
+  else {
+    const p = phraseAt(t);
+    html = !p ? '&nbsp;' : '<span>' + p.words.map(([s, e, w]) => `<span class="${t >= e ? 'done' : t >= s ? 'now' : ''}">${esc(w)}</span>`).join(' ') + '</span>';
+  }
+  if (html !== lastSay) { $('say').innerHTML = html; lastSay = html; }
+}
+
+// ---------- tamaño ----------
+function fit() {
+  const r = stage.getBoundingClientRect();
+  const s = Math.min((r.width - 32) / W, (r.height - 18) / H);
+  frameEl.style.width = Math.floor(W * s) + 'px'; frameEl.style.height = Math.floor(H * s) + 'px';
+  if (iframe) iframe.style.transform = `scale(${s})`;
+}
+new ResizeObserver(fit).observe(stage);
+
+// ---------- barra de tiempo ----------
+function drawMarks() {
+  track.querySelectorAll('.mark').forEach(m => m.remove());
+  scenes.forEach(s => {
+    const m = document.createElement('div'); m.className = 'mark'; m.style.left = (100 * s.t0 / DUR) + '%';
+    m.innerHTML = `<span>${esc(s.name || '')}</span>`; m.title = s.name || '';
+    track.appendChild(m);
+  });
+}
+function seekX(ev) { const r = track.getBoundingClientRect(); seek(snap(clamp((ev.clientX - r.left) / r.width, 0, 1) * DUR)); }
+let wasPlaying = false;
+track.addEventListener('pointerdown', ev => { if (ev.target.classList.contains('ndot')) return; track.setPointerCapture(ev.pointerId); scrubbing = true; wasPlaying = playing; if (playing) pause(); seekX(ev); });
+track.addEventListener('pointermove', ev => { if (scrubbing) seekX(ev); });
+const endScrub = () => { if (!scrubbing) return; scrubbing = false; if (wasPlaying) play(); };
+track.addEventListener('pointerup', endScrub); track.addEventListener('pointercancel', endScrub);
+
+// ---------- reproducir, pausar, brincar ----------
+function seek(x) {
+  t = clamp(x, 0, DUR); dirty = true;
+  if (audio.src && audioDur) { try { audio.currentTime = Math.min(t, Math.max(0, audioDur - 0.001)); } catch (e) { } }
+  startT = t; startPerf = performance.now();
+  remember();
+}
+function play() {
+  if (t >= DUR - 0.5 / FPS) seek(0);
+  playing = true; startT = t; startPerf = performance.now();
+  if (audio.src && t < audioDur) { audio.currentTime = t; audio.play().catch(() => { }); }
+  $('ico').innerHTML = ICON_PAUSE; $('play').setAttribute('aria-label', 'Pausar');
+  shown = null; drawMarker();
+}
+function pause() {
+  playing = false; audio.pause();
+  $('ico').innerHTML = ICON_PLAY; $('play').setAttribute('aria-label', 'Reproducir');
+  seek(snap(t));
+}
+const toggle = () => (playing ? pause() : play());
+$('play').addEventListener('click', toggle);
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.blur(); });   // que Espacio no "apriete" el último botón
+
+function onKey(ev) {
+  const typing = ev.target && ev.target.closest && ev.target.closest('textarea,input');
+  if (typing) return;
+  if (ev.code === 'Space') { ev.preventDefault(); toggle(); }
+  else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+    ev.preventDefault(); if (playing) pause();
+    const d = (ev.key === 'ArrowLeft' ? -1 : 1) * (ev.shiftKey ? FPS : 1);
+    seek(clamp(Math.round(t * FPS) + d, 0, Math.round(DUR * FPS)) / FPS);
+  }
+  else if (ev.key === 'Home') { ev.preventDefault(); seek(0); }
+  else if (ev.key === 'End') { ev.preventDefault(); if (playing) pause(); seek(DUR); }
+  else if ((ev.key === 'n' || ev.key === 'N') && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); openCompose(); }
+  else if (ev.key === 'Escape' && composing) { ev.preventDefault(); closeCompose(); }
+}
+addEventListener('keydown', onKey);
+
+// ======================= NOTAS =======================
+let NOTES = [], composing = false, compose = null, selected = null, shown = null, tab = 'Pendientes';
+
+async function loadNotes() {
+  try { const d = await (await fetch('/api/notes', { cache: 'no-store' })).json(); NOTES = d.notes || []; } catch (e) { NOTES = []; }
+  await refreshMoved();
+  renderNotes();
+}
+async function putNotes() {
+  const r = await fetch('/api/notes', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ notes: NOTES }) });
+  if (!r.ok) { badge('No pude guardar las notas: ' + await r.text(), 4000); throw new Error('guardar'); }
+  NOTES = (await r.json()).notes || NOTES;
+  renderNotes();
+}
+// imagen del cuadro con la marca (se dibuja con el código del video en ese segundo)
+function captureImage(at, mark) {
+  const c = filmCanvas(); if (!c || !fw) return null;
+  try { fw.renderOut(Math.min(at, DUR - 1e-6)); } catch (e) { }
+  const ow = 540, oh = Math.round(540 * c.height / c.width);
+  const o = document.createElement('canvas'); o.width = ow; o.height = oh;
+  const g = o.getContext('2d'); g.drawImage(c, 0, 0, ow, oh);
+  if (mark) {
+    g.lineJoin = 'round';
+    if (mark.type === 'zone') {
+      const x = mark.x * ow, y = mark.y * oh, w = mark.w * ow, h = mark.h * oh;
+      g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.rect(0, 0, ow, oh); g.rect(x, y, w, h); g.fill('evenodd');
+      g.strokeStyle = '#1B2340'; g.lineWidth = 9; g.strokeRect(x, y, w, h);
+      g.strokeStyle = '#FFC81A'; g.lineWidth = 4.5; g.strokeRect(x, y, w, h);
+    } else {
+      const x = mark.x * ow, y = mark.y * oh;
+      for (const [lw, col] of [[9, '#1B2340'], [4.5, '#FFC81A']]) {
+        g.strokeStyle = col; g.lineWidth = lw;
+        g.beginPath(); g.arc(x, y, 26, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.moveTo(x - 40, y); g.lineTo(x - 14, y); g.moveTo(x + 14, y); g.lineTo(x + 40, y); g.moveTo(x, y - 40); g.lineTo(x, y - 14); g.moveTo(x, y + 14); g.lineTo(x, y + 40); g.stroke();
+      }
+    }
+  }
+  dirty = true;   // vuelve a dibujar el segundo actual
+  return o.toDataURL('image/jpeg', 0.85);
+}
+async function uploadImage(id, dataUrl) {
+  if (!dataUrl) return null;
+  const r = await fetch('/api/note-image?id=' + id, { method: 'POST', body: dataUrl });
+  return r.ok ? (await r.json()).image : null;
+}
+// si la voz cambió, el servidor ya movió las notas; aquí se actualiza su bloque y su imagen
+async function refreshMoved() {
+  const todo = NOTES.filter(n => n.moved && !n.moved.lost && !n.moved.refreshed);
+  if (!todo.length || !fw) return;
+  for (const n of todo) { n.scene = sceneAt(n.t); n.image = await uploadImage(n.id, captureImage(n.t, n.mark)) || n.image; n.moved.refreshed = true; n.updated = Date.now(); }
+  await putNotes();
+  badge(`La voz cambió: ${todo.length} nota(s) se movieron a su nuevo momento`, 3500);
+}
+
+// ----- escribir una nota -----
+function draftSave() { if (compose) store.set('draft', { ...compose, text: $('ctext').value }); }
+function openCompose(fromNote) {
+  if (playing) pause();
+  document.body.classList.add('notes'); store.set('panel', true);
+  if (fromNote) { seek(fromNote.t); compose = { editingId: fromNote.id, para: fromNote.para, mark: fromNote.mark ? { ...fromNote.mark } : null }; $('ctext').value = fromNote.text; }
+  else if (!composing) { compose = { editingId: null, para: compose?.para || store.get('lastPara') || 'Animación', mark: null }; $('ctext').value = ''; }
+  composing = true; document.body.classList.add('composing');
+  shown = compose.mark; selected = fromNote ? fromNote.id : null;
+  $('marker').classList.add('edit');
+  drawPara(); drawCompose(); drawMarker(); renderNotes(); fit();
+  setTimeout(() => $('ctext').focus(), 0);
+  draftSave();
+}
+function closeCompose() {
+  stopMic();
+  composing = false; compose = null; document.body.classList.remove('composing');
+  $('marker').classList.remove('edit'); shown = null; drawMarker(); store.set('draft', null); renderNotes();
+}
+function drawPara() {
+  $('para').innerHTML = PARA.map(p => `<button data-p="${esc(p)}" class="${compose && compose.para === p ? 'on' : ''}">${esc(p)}</button>`).join('');
+}
+$('para').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !compose) return; compose.para = b.dataset.p; drawPara(); draftSave(); $('ctext').focus(); });
+function cyclePara(d) { if (!compose) return; const i = PARA.indexOf(compose.para); compose.para = PARA[(i + d + PARA.length) % PARA.length]; drawPara(); draftSave(); }
+function markText(m) {
+  if (!m) return 'todo el cuadro';
+  const pc = v => Math.round(v * 100);
+  return m.type === 'point' ? `punto (${pc(m.x)}%, ${pc(m.y)}%)` : `zona ${pc(m.w)}% × ${pc(m.h)}%`;
+}
+function drawCompose() {
+  if (!composing) return;
+  $('ctime').textContent = fmt(t);
+  const sc = sceneAt(t); $('cscene').textContent = sc ? '· ' + sc : '';
+  const v = voiceAt(t); $('cvoice').textContent = v ? '«' + v + '»' : (phrases.length ? '(sin voz en este momento)' : '(el video no tiene texto de la voz)');
+  $('mdesc').textContent = markText(compose.mark);
+  $('mclear').style.visibility = compose.mark ? 'visible' : 'hidden';
+  $('save').textContent = compose.editingId ? 'Guardar cambios' : 'Guardar';
+}
+$('mclear').addEventListener('click', () => { if (!compose) return; compose.mark = null; shown = null; drawMarker(); drawCompose(); draftSave(); });
+$('ccancel').addEventListener('click', closeCompose);
+$('newnote').addEventListener('click', () => openCompose());
+$('notesbtn').addEventListener('click', () => { if (document.body.classList.contains('notes') && !composing) openCompose(); else openCompose(); });
+$('pclose').addEventListener('click', () => { closeCompose(); document.body.classList.remove('notes'); store.set('panel', false); fit(); });
+$('ctext').addEventListener('input', draftSave);
+$('ctext').addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); saveNote(); }
+  else if (ev.key === 'Tab') { ev.preventDefault(); cyclePara(ev.shiftKey ? -1 : 1); }
+  else if (ev.key === 'Escape') { ev.preventDefault(); closeCompose(); }
+});
+let saving = false;
+async function saveNote() {
+  if (!compose || saving) return;
+  const text = $('ctext').value.trim();
+  if (!text) { badge('Escribe o dicta qué quieres que cambie', 1800); $('ctext').focus(); return; }
+  saving = true; stopMic();
+  try {
+    const frame = Math.round(t * FPS), at = frame / FPS, now = Date.now();
+    let n = compose.editingId && NOTES.find(x => x.id === compose.editingId);
+    if (!n) { n = { id: 'n' + now.toString(36) + Math.floor(Math.random() * 1296).toString(36), created: now, status: 'pendiente' }; NOTES.push(n); }
+    const moved = n.frame !== frame;
+    Object.assign(n, { updated: now, t: at, frame, time: fmt(at), scene: sceneAt(at), voice: voiceAt(at), para: compose.para, text, mark: compose.mark, size: { w: W, h: H } });
+    if (moved) { delete n.anchor; delete n.moved; }
+    n.image = await uploadImage(n.id, captureImage(at, n.mark)) || n.image;
+    store.set('lastPara', compose.para);
+    await putNotes();
+    badge('Nota guardada en ' + n.time, 1500);
+    selected = n.id; closeCompose();
+  } catch (e) { badge('No se pudo guardar la nota', 3000); }
+  saving = false;
+}
+
+// ----- marcar zona o punto sobre el cuadro -----
+const marker = $('marker');
+let drag = null;
+marker.addEventListener('pointerdown', ev => {
+  if (!composing) return;
+  marker.setPointerCapture(ev.pointerId);
+  const r = marker.getBoundingClientRect();
+  drag = { r, x0: ev.clientX, y0: ev.clientY };
+});
+marker.addEventListener('pointermove', ev => {
+  if (!drag) return;
+  const { r, x0, y0 } = drag;
+  if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+  const nx = v => clamp((v - r.left) / r.width, 0, 1), ny = v => clamp((v - r.top) / r.height, 0, 1);
+  const a = nx(x0), b = ny(y0), c = nx(ev.clientX), d = ny(ev.clientY);
+  compose.mark = { type: 'zone', x: Math.min(a, c), y: Math.min(b, d), w: Math.abs(c - a), h: Math.abs(d - b) };
+  shown = compose.mark; drawMarker(); drawCompose();
+});
+marker.addEventListener('pointerup', ev => {
+  if (!drag) return;
+  const { r, x0, y0 } = drag; drag = null;
+  if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) compose.mark = { type: 'point', x: clamp((ev.clientX - r.left) / r.width, 0, 1), y: clamp((ev.clientY - r.top) / r.height, 0, 1) };
+  else if (compose.mark && compose.mark.type === 'zone' && (compose.mark.w < 0.01 || compose.mark.h < 0.01)) compose.mark = null;
+  shown = compose.mark; drawMarker(); drawCompose(); draftSave(); $('ctext').focus();
+});
+function drawMarker() {
+  const s = $('msvg'), m = shown;
+  if (!m) { s.innerHTML = ''; return; }
+  const r = marker.getBoundingClientRect(), w = r.width, h = r.height;
+  s.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  if (m.type === 'zone') {
+    const x = m.x * w, y = m.y * h, ww = m.w * w, hh = m.h * h;
+    s.innerHTML = `<path d="M0 0H${w}V${h}H0Z M${x} ${y}h${ww}v${hh}h${-ww}Z" fill="rgba(0,0,0,.45)" fill-rule="evenodd"/>
+      <rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="none" stroke="#1B2340" stroke-width="6" rx="3"/>
+      <rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="none" stroke="#FFC81A" stroke-width="3" rx="3"/>`;
+  } else {
+    const x = m.x * w, y = m.y * h;
+    const cross = c => `<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="${c[0]}" stroke-width="${c[1]}"/><path d="M${x - 28} ${y}H${x - 10}M${x + 10} ${y}H${x + 28}M${x} ${y - 28}V${y - 10}M${x} ${y + 10}V${y + 28}" stroke="${c[0]}" stroke-width="${c[1]}" stroke-linecap="round"/>`;
+    s.innerHTML = cross(['#1B2340', 6]) + cross(['#FFC81A', 3]);
+  }
+}
+new ResizeObserver(drawMarker).observe(marker);
+
+// ----- dictado (navegador, español de México) -----
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, micOn = false, micBase = '';
+if (!SR) { $('mic').disabled = true; $('mic').title = 'Este navegador no tiene dictado; usa Chrome o Edge'; $('mic').style.opacity = .5; }
+function startMic() {
+  if (!SR || micOn) return;
+  rec = new SR(); rec.lang = 'es-MX'; rec.continuous = true; rec.interimResults = true;
+  micBase = $('ctext').value; if (micBase && !/\s$/.test(micBase)) micBase += ' ';
+  rec.onresult = e => {
+    let fin = '', tmp = '';
+    for (let i = 0; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript) : (tmp += e.results[i][0].transcript));
+    $('ctext').value = micBase + fin + tmp; draftSave();
+  };
+  rec.onerror = e => { badge('Dictado: ' + (e.error === 'not-allowed' ? 'el navegador no dio permiso al micrófono' : e.error), 3000); };
+  rec.onend = () => { micOn = false; $('mic').classList.remove('on'); $('mic').textContent = '🎤 Dictar'; };
+  try { rec.start(); micOn = true; $('mic').classList.add('on'); $('mic').textContent = '■ Detener'; } catch (e) { badge('No pude empezar el dictado', 2500); }
+}
+function stopMic() { if (rec && micOn) { try { rec.stop(); } catch (e) { } } }
+$('mic').addEventListener('click', () => { micOn ? stopMic() : startMic(); $('ctext').focus(); });
+
+// ----- lista, pestañas y puntos en la barra -----
+function counts() { const p = NOTES.filter(n => n.status !== 'hecha').length; return { Pendientes: p, Hechas: NOTES.length - p, Todas: NOTES.length }; }
+function renderNotes() {
+  const c = counts();
+  $('npend').textContent = c.Pendientes;
+  $('tabs').innerHTML = Object.keys(c).map(k => `<button data-k="${k}" class="${tab === k ? 'on' : ''}">${k} (${c[k]})</button>`).join('');
+  const list = NOTES.filter(n => tab === 'Todas' || (tab === 'Hechas' ? n.status === 'hecha' : n.status !== 'hecha')).sort((a, b) => a.t - b.t);
+  $('list').innerHTML = list.length ? list.map(n => `
+    <div class="note ${n.status === 'hecha' ? 'hecha' : ''} ${selected === n.id ? 'sel' : ''}" data-id="${n.id}">
+      <img src="${n.image ? '/film/' + esc(n.image) + '?v=' + (n.updated || 0) : ''}" alt="">
+      <div class="body">
+        <div class="top"><span class="tm">${esc(n.time)}</span><span class="pa">${esc(n.para)}</span><span class="sc">${esc(n.scene || '')}</span></div>
+        <div class="tx">${esc(n.text)}</div>
+        ${n.mark ? `<div class="sc">Marca: ${esc(markText(n.mark))}</div>` : ''}
+        ${n.moved ? `<div class="mv">${n.moved.lost ? 'La voz cambió y no encontré su nuevo momento' : 'Movida por la voz nueva: ' + esc(n.moved.from) + ' → ' + esc(n.moved.to)}</div>` : ''}
+        <div class="acts">
+          <button class="ibtn" data-a="edit">Editar</button>
+          <button class="ibtn" data-a="done">${n.status === 'hecha' ? 'Regresar a pendiente' : 'Hecha ✓'}</button>
+          <button class="ibtn" data-a="del">Borrar</button>
+        </div>
+      </div>
+    </div>`).join('') : `<div class="empty">${tab === 'Hechas' ? 'Todavía no hay notas hechas.' : tab === 'Pendientes' ? 'No hay notas pendientes. Aprieta N para dejar una.' : 'No hay notas. Aprieta N para dejar una.'}</div>`;
+  drawDots();
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.k; store.set('tab', tab); renderNotes(); });
+$('list').addEventListener('click', async e => {
+  const card = e.target.closest('.note'); if (!card) return;
+  const n = NOTES.find(x => x.id === card.dataset.id); if (!n) return;
+  const a = e.target.closest('button') && e.target.closest('button').dataset.a;
+  if (a === 'edit') return openCompose(n);
+  if (a === 'done') { n.status = n.status === 'hecha' ? 'pendiente' : 'hecha'; n.updated = Date.now(); await putNotes(); return; }
+  if (a === 'del') { if (confirm(`¿Borrar la nota de ${n.time}?\n\n${n.text}`)) { NOTES = NOTES.filter(x => x.id !== n.id); if (selected === n.id) { selected = null; shown = null; drawMarker(); } await putNotes(); } return; }
+  goToNote(n);
+});
+function goToNote(n) {
+  if (composing) closeCompose();
+  if (playing) pause();
+  seek(n.t); selected = n.id; shown = n.mark || null; drawMarker(); renderNotes();
+  const el = $('list').querySelector(`[data-id="${n.id}"]`); if (el) el.scrollIntoView({ block: 'nearest' });
+}
+function drawDots() {
+  track.querySelectorAll('.ndot').forEach(d => d.remove());
+  for (const n of NOTES) {
+    const d = document.createElement('div');
+    d.className = 'ndot' + (n.status === 'hecha' ? ' hecha' : '') + (selected === n.id ? ' sel' : '');
+    d.style.left = (100 * clamp(n.t / DUR, 0, 1)) + '%'; d.title = `${n.time} · ${n.para}: ${n.text}`; d.dataset.id = n.id;
+    d.addEventListener('pointerdown', e => e.stopPropagation());
+    d.addEventListener('click', e => { e.stopPropagation(); document.body.classList.add('notes'); store.set('panel', true); fit(); goToNote(n); });
+    track.appendChild(d);
+  }
+}
+
+// ---------- el reloj y el dibujo ----------
+let lastUi = -1;
+function tick() {
+  if (playing) {
+    const now = performance.now();
+    if (audio.src && !audio.paused && !audio.ended && audio.readyState >= 2) { t = audio.currentTime; startT = t; startPerf = now; }
+    else t = startT + (now - startPerf) / 1000;
+    if (t >= DUR) { t = DUR; pause(); }
+    dirty = true;
+  }
+  if (dirty && fw) {
+    try { fw.renderOut(Math.min(t, DUR - 1e-6)); showError(''); }
+    catch (e) { showError('Error al dibujar el segundo ' + t.toFixed(2) + ':\n\n' + (e.stack || e)); }
+    dirty = false;
+  }
+  if (t !== lastUi) {
+    lastUi = t;
+    $('cur').textContent = fmt(t);
+    const pct = 100 * t / DUR; $('fill').style.width = pct + '%'; $('head').style.left = pct + '%';
+    $('scene').textContent = sceneAt(t);
+    drawSay(); drawCompose();
+    // la marca de una nota se ve solo en su momento
+    if (!composing && selected && shown) { const n = NOTES.find(x => x.id === selected); if (!n || Math.abs(n.t - t) > 0.5 / FPS) { shown = null; drawMarker(); } }
+    if (playing && Math.floor(t * 4) !== Math.floor((t - 0.05) * 4)) remember();
+  }
+  requestAnimationFrame(tick);
+}
+
+// ---------- recarga automática ----------
+let reloading = false, again = false;
+async function reloadFilm(file) {
+  if (reloading) { again = true; return; }
+  reloading = true;
+  badge('Cambió ' + (file || 'un archivo') + ' · recargando…');
+  const keepT = t, keepPlaying = playing;
+  await loadInfo();
+  if (!file || /audio|\.(wav|mp3|m4a|ogg)$/i.test(file)) { if (playing) audio.pause(); setAudio(); }
+  const ok = await swapFilm();
+  setDur();
+  seek(Math.min(keepPlaying ? t : keepT, DUR));
+  if (keepPlaying) { playing = false; play(); }
+  await loadNotes();   // si cambió la voz, las notas se acomodan solas
+  badge(ok ? 'Recargado' : 'El video tiene un error', 1200);
+  reloading = false;
+  if (again) { again = false; reloadFilm(); }
+}
+function listen() {
+  const es = new EventSource('/events');
+  es.onmessage = ev => {
+    let d = {}; try { d = JSON.parse(ev.data); } catch (e) { }
+    if (d.notes) { if (!saving) loadNotes(); return; }   // cambiaron las notas desde fuera
+    reloadFilm(d.file);
+  };
+}
+
+(async () => {
+  await loadInfo();
+  setAudio();
+  badge('Cargando el video…');
+  await swapFilm();
+  setDur();
+  const r = recall(); seek(r && isFinite(r.t) ? Math.min(r.t, DUR) : 0);
+  tab = store.get('tab') || 'Pendientes';
+  await loadNotes();
+  if (store.get('panel')) { document.body.classList.add('notes'); fit(); }
+  const d = store.get('draft');   // un borrador sin guardar regresa tal cual
+  if (d) {
+    compose = { editingId: d.editingId || null, para: d.para || 'Animación', mark: d.mark || null }; $('ctext').value = d.text || '';
+    composing = true; document.body.classList.add('notes', 'composing'); $('marker').classList.add('edit'); shown = compose.mark;
+    drawPara(); fit(); drawMarker();
+  }
+  badge('Listo', 800);
+  listen();
+  requestAnimationFrame(tick);
+  window.__vp = { get t() { return t; }, get playing() { return playing; }, get dur() { return DUR; }, get fps() { return FPS; }, seek, play, pause, audio, get scenes() { return scenes; }, get notes() { return NOTES; } };
+})();
+</script>
+</body>
+</html>

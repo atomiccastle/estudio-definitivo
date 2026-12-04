@@ -1,0 +1,15 @@
+{
+  "titulo": "Prueba de la plantilla",
+  "salida": "prueba-plantilla.mp4",
+  "duracion": 3.0,
+  "fps": 30,
+  "voz": "assets/vo/voz.wav",
+  "musica": "assets/music/lofi.mp3",
+  "musica_vol": 0.2,
+  "ambiente": "ambience/fs-329533-room-tone-in-an-apartment-livi.ogg",
+  "ambiente_vol": 0.12,
+  "escenas": [
+    { "name": "El cubo llega a la mesa", "t0": 0, "t1": 3.0 }
+  ],
+  "letreros": []
+}

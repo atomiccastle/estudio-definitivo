@@ -1,0 +1,28 @@
+# Canales del nicho para comparar. Uno por línea: el ID del canal y, después de #, su nombre.
+# Lo usa: node scripts/yt.js virales references/canales.txt
+UCqcBBLm-AxgCl68H--jDxFA   # Stupy Doo
+UChHviuobkh3Uuzao-zFJAag   # Construyelo Wey
+UC4LEEgF8aIhz6BEmH_NSlDw   # Desarmado
+UCHpLzc0gw2uGVYn7Pn4ezOw   # 1Cell1Life
+UC1_ZyFGuaQUiXwJRrBRXcWQ   # Ingenieria detras del Material
+UCFDCzXUttP6ifTzb1eDLC3A   # Entrañas electrónicas
+UCjzsyVsj52WG1gw5jIezARg   # Soy Prototipo Cero
+UCBpJsN6XvXumxTnhXwJ62RA   # Física Imposible
+UCiy0dCeXboHFJWEUiFQTD8A   # ¿Por Qué Funciona?
+UCJ9Gg0nRXeqz7qQLfgas_iw   # Un Poco De Ingenieria
+UCDdVgKUWtxAQ0YyxWvQNcxg   # Sin Protocolo
+UCzith3_YEF2-Thb73GsE_-w   # Según un estudio
+UCJIY6rTVXsoy8jLdBW_a8qQ   # Tiene Truco
+UC5wlXQJWoG62yTjrkltTxGw   # Caja Negra
+UCuidt4GZmlhNdfirUSFh0-w   # Bajo el Circuito
+UCJiy6UPCbR0nKrnCvrgtgGg   # Pixel Dato
+UCJOerx6OeQqegn02G6qsPMg   # Anatomía de las cosas
+UCbKDSvTt0kfLsZ6H1qhS_vg   # Con Razón
+UC9Viy_66nkPr_chDdVSM48Q   # TerpyCurioso2023
+UC9YXD4iXV3K3iFZ5Beg6nLQ   # Numeronauta
+UC_WYpIlUz7VddiQ_AHsb90A   # APRENDE CON CURIO
+UCcAi7JwIqeiZ8cAUf0qt2Aw   # POR DENTRO (descubierto el 27-nov-2026; al 30-nov ya pegó dos: gato hidráulico 41× y pistola de impacto 14×)
+UCsWYoC5mdVIpy1W7PBxIq1Q   # DAFTER (agregado el 30-nov-2026: pistola de la gasolina 153×, avión y hélice 184×)
+UCCoESv5-p6pbH0uzvyi148Q   # Nunca Cuestionaste (agregado el 30-nov-2026: camión de la basura 56×)
+UCv52bh7vAkPUBwnB_amd3kg   # Hasta Que Funcione (agregado el 30-nov-2026: agujerito del bolígrafo 22×)
+UCATWOAnEm31_F_IPcQwHIzA   # grado a grado (agregado el 30-nov-2026: hervidor 15×)

@@ -1,0 +1,6 @@
+.privado.txt
+__pycache__/
+node_modules/
+.env*
+*.blend*
+actualizar.js

@@ -1,0 +1,6 @@
+# Cuentas AJENAS del nicho en TikTok e Instagram, para leer qué les pegó (receta 25).
+# Una por línea: red, cuenta y, después de #, una nota. Se agregan las que vayan apareciendo
+# (en las búsquedas de TikTok, o buscando en cada red el nombre de un canal de canales.txt).
+# Empezada el 27-nov-2026 con las dos que se probaron.
+tiktok     desarmando.3d      # 145 seguidores; «¿Cómo sabe el semáforo que estás esperando?» sacó 205 mil (su normal: 700)
+instagram  construyelowey     # 151 mil seguidores; mediana de 447 mil por reel (el mismo Construyelo Wey de YouTube)

@@ -1,0 +1,113 @@
+# Biblioteca de piezas del canal
+
+Empezada el 25-nov-2026. Aquí viven las piezas 3D y las ayudas que ya se hicieron en los videos de Blender,
+para traerlas en un video nuevo en vez de volver a escribirlas.
+
+- **Qué hay:** `CATALOGO.md` (lista con foto, medidas y cómo se arma cada pieza) y las hojas `catalogo/hoja_0.jpg`, `catalogo/hoja_1.jpg`.
+- **Antes de modelar una pieza para un video, se busca aquí.** Si está, se trae. Si se parece, se trae y se ajusta. Solo si no está, se modela.
+
+## Cómo se usa en un video
+
+El machote que funciona está en `ejemplo/animar.py`. Lo esencial:
+
+```python
+import bpy, math, os, sys
+sys.path.insert(0, __import__('os').path.expanduser('~/Documents/VideoHub/films/_biblioteca'))
+from comun_escena import *
+from comun_render import argumentos, configurar_render, guardar_y_renderizar
+
+MODO, F0, F1 = argumentos()
+sc = nueva_escena()                 # PRIMERO la escena
+SET = mesa_y_cuarto()
+from ayudas import *                # DESPUÉS las piezas: al importarse crean sus materiales,
+from formas import *                # y nueva_escena() borra todo lo que hubiera antes
+from animacion import *
+import piezas_gasolina as PG, piezas_taladro as PT, ejemplos_gasolina as EG, ejemplos_taladro as ET
+
+COL = coleccion('piezas')
+car = PG.carro('carro', COL); car['raiz'].location = (-0.3, 0, 0)
+```
+
+- El video nuevo **no lleva copias** de `comun_escena.py`, `comun_render.py` ni `ayudas.py`: usa las de aquí.
+  Sus piezas propias van en su `piezas.py`, como siempre.
+- La carpeta del video (`HERE`: donde están `video.json`, `words.json` y donde se guardan `animacion.blend` y los cuadros)
+  es la del `animar.py` que se le pasa a Blender. No hay que configurar nada.
+- Las piezas de dos familias pueden traer materiales con el mismo nombre (`M_acero`…): por eso se traen
+  con `import … as PG`, no con `from … import *`.
+- Medidas en mm (× `MM`), escena en metros, Z hacia arriba, la mesa en z = 0.
+
+## Qué archivo es qué
+
+| Archivo | Qué trae |
+|---|---|
+| `comun_escena.py` | Escena, materiales de foto, torno, cajas, cortes con booleanos, la mesa con su luz, claves, planos de cámara, etiquetas |
+| `comun_render.py` | Ajustes de Cycles del canal (borrador y final de 1440x2560) |
+| `ayudas.py` | Tubos, piezas de revolución, resortes, texto 3D, flechas, dedo, chispas, corriente que se ve correr, mover / girar / esconder |
+| `formas.py` | Materiales transparentes y de gas, piezas recortadas de un contorno, prismas, `flujo()` (bolitas que recorren un camino), números, palomita, tache |
+| `animacion.py` | `Voz` (tiempos sacados de `words.json`), cámaras por ancho (`plano`), `resaltar`, `flecha`, `esconder`, `Giro`, `Claves` |
+| `piezas_gasolina.py`, `ejemplos_gasolina.py` | Motor en corte, bujía, inyector, tanque con su bomba, catalizador, carro, botella; balanza, atomizador, jeringa, pedales, báscula |
+| `piezas_taladro.py`, `ejemplos_taladro.py` | Pila, imán, bobina, conmutador, armadura, escobillas, estator, mandril, taladro; muñecos, columpio, carrito, embudo, lápiz, contacto, clavija, aspiradora |
+| `registro.py` | La lista de todo (de aquí sale el catálogo) |
+| `calcar.py` | Calcar una foto de referencia: `camara_ref` (la cámara como la de la foto), `luz_pareja` y `foto_ref` (render del mismo tamaño que la foto). El método: `CALCAR_REFERENCIA.md` |
+| `tools/comparar_ref.py` | La hoja foto contra modelo: lado a lado, encimadas, las orillas de la foto en naranja y los colores de cada una (con `.venv`, fuera de Blender) |
+| `tools/render_planos.py` | Renderiza un video plano por plano, cargando solo lo que sale en cada uno. Lo usan los botones «Crear borrador» y «Empezar render» del Video Hub. Antes, `animar.py -- borrador` (o `final`) guarda la escena |
+| `polyhaven.py` | Fondos de luz (HDRI), texturas y modelos escaneados de Poly Haven, bajados una vez a `polyhaven/` (ver abajo) |
+
+## Poly Haven: materiales y objetos de foto real (desde el 29-nov-2026)
+
+Todo es CC0: se puede usar en videos con ganancias, sin dar crédito. Lo único que no se usa son las fotos de ejemplo
+y el logo de su página. Se escoge en polyhaven.com (o con `buscar`) y se usa por su id:
+
+```python
+import polyhaven as PH                                   # después de nueva_escena() y mesa_y_cuarto()
+PH.cielo_hdri('brown_photostudio_02', fuerza=0.8, solo_luz=True)   # reflejos y luz de un estudio real; la cámara sigue viendo el cuarto
+SET['mesa'].data.materials.clear(); SET['mesa'].data.materials.append(PH.material_pbr('cherry_veneer', escala=1.5))
+m = PH.material_pbr('metal_plate_02', escala=4.0, color=(0.9, 0.9, 1.0))   # color tiñe la textura
+objs = PH.traer_modelo('flathead_screwdriver', COL)       # objs[0] es el vacío que se mueve
+```
+
+- Desde la terminal: `../.venv/Scripts/python.exe polyhaven.py buscar textures wood` · `… bajar hdris brown_photostudio_02 2k`.
+- `material_pbr` se proyecta en caja con las coordenadas del objeto: sirve en piezas hechas con código, sin UV.
+  `escala` = repeticiones por metro.
+- Cada textura trae su color real: «american_walnut_veneer» es gris clarito, «cherry_veneer» crema. Mírala antes en la página.
+- Los modelos vienen como en su foto (el desarmador, parado): se acuestan girando `objs[0]`. Ya vienen en metros.
+- Con el HDRI encima de las luces de `mesa_y_cuarto()` la escena se aclara: bajar `fuerza` (0.5 a 0.8) o la ventana.
+- Prueba con y sin: `blender -b --factory-startup --python tools/prueba_polyhaven.py -- antes|con <foto.png>` (usa el procesador).
+
+## Cómo se agrega una pieza
+
+1. La pieza se hace en el video que la necesita, con el método de siempre (AnyMachine: piezas reales, una por una).
+2. Cuando el video queda aprobado, su función se pasa a un módulo de aquí (`piezas_<tema>.py`) tal como quedó.
+   Tiene que recibir `(name, col, …)`, no depender de nada del video (tiempos, posiciones) y decir en su
+   primera línea qué es, dónde queda su origen y qué devuelve.
+3. Se apunta en `registro.py` y se rehace el catálogo:
+
+```
+"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python tools/catalogo.py -- <clave>
+../.venv/Scripts/python.exe tools/hoja_catalogo.py
+```
+
+   (`-- probar` solo arma y mide, sin fotos; `-- cpu` saca las fotos con el procesador si la tarjeta está en un render.)
+4. Se mira la foto nueva. Si la pieza no arma, `CATALOGO.md` lo dice en su renglón.
+
+## Lo que no cambia
+
+- Los videos ya hechos (taladro, gasolina, lata, garra, bocina) conservan sus propias copias y no se tocan.
+- Lo que cambie aquí cambia para todos los videos nuevos: una pieza ya usada no se modifica de forma que se vea distinta;
+  si hace falta otra versión, se le agrega una opción o se hace una función nueva.
+- Colores: el amarillo del canal para resaltar; el rojo no se usa como acento (las caras de corte van en azul pizarra).
+
+## Trampas de Blender 5.3 (aprendidas en «serie-luces», 29-nov-2026)
+
+- Las llaves de forma nuevas (`shape_key_add`) nacen con `value = 1.0`: ponerlas en 0 a mano antes de animarlas.
+- Una luz puntual metida dentro de una pieza opaca (un foco que brilla) no alumbra nada: a la pieza, `visible_shadow = False`.
+- Pelo de partículas: `hair_length` es 4 × `normal_factor`; no tocar `normal_factor` o salen pelos de metros.
+- `animacion.orbita()` para planos que dan la vuelta (en vez de `plano()` con dos claves en línea recta).
+
+## Miniaturas mientras corre el render final (Video Hub, 29-nov-2026)
+
+- Las hace el trabajo `hacer_miniaturas` del despertador (Claude sin ventana), en la fila ligera, mientras la tarjeta de video renderiza.
+- Nunca se abre para guardar `animacion_final.blend`: se copia a `revisar/mini/escena_mini.blend` y se trabaja sobre la copia.
+- En el script: `configurar_render('final')`, luego `usar_cpu()` (Cycles en el procesador, la mitad de los hilos) y `render_cuadros([cuadros], carpeta)` hacia `revisar/mini/`.
+- La A «por dentro» puede llevar su propia cámara o corte en esa copia (`miniatura_escena.py` en la carpeta del video). La B y la C, cuadros del video.
+- Salida: `miniaturas/miniatura <A|B|C> - <nombre>.jpg` y `... (ingles).jpg`, con el machote de `camion-basura/miniaturas.py`.

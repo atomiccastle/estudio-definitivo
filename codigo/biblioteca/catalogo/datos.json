@@ -1,0 +1,750 @@
+[
+ {
+  "clave": "motor_en_corte",
+  "modulo": "piezas_gasolina",
+  "llamada": "motor(n, col)",
+  "video": "La gasolina de tu carro",
+  "nota": "Motor de un cilindro en corte. Se anima con z_perno, ang_biela, alza_admision y alza_escape (grados del cigüeñal).",
+  "ok": true,
+  "firma": "motor(name, col)",
+  "doc": "Devuelve un dict con las piezas. Todas cuelgan de d['raiz'] (el centro del cigüeñal).",
+  "devuelve": "dict: raiz, bloque, caja, carter, cabeza, multiple, tubo_escape, P_adm, P_esc, ciguenal, piston, piston_cuerpo, biela, guia_admision, valvula_admision, resorte_admision, leva_admision, guia_escape, valvula_escape, resorte_escape, leva_escape",
+  "objetos": 43,
+  "tam_mm": [
+   388,
+   107,
+   493
+  ]
+ },
+ {
+  "clave": "bujia",
+  "modulo": "piezas_gasolina",
+  "llamada": "bujia(n, col)",
+  "video": "La gasolina de tu carro",
+  "nota": "",
+  "ok": true,
+  "firma": "bujia(name, col)",
+  "doc": "Bujía de verdad: aislador blanco con costillas, tuerca hexagonal, rosca, electrodo del centro y el de tierra en «J». El origen es la punta del electrodo del centro; la bujía sube por +z.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 7,
+  "tam_mm": [
+   19,
+   21,
+   76
+  ]
+ },
+ {
+  "clave": "inyector",
+  "modulo": "piezas_gasolina",
+  "llamada": "inyector(n, col)",
+  "video": "La gasolina de tu carro",
+  "nota": "",
+  "ok": true,
+  "firma": "inyector(name, col)",
+  "doc": "Inyector de gasolina: punta con la boquilla, anillos de hule, cuerpo de acero, conector de plástico y entrada de arriba. El origen es la boquilla; el inyector sube por +z.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 6,
+  "tam_mm": [
+   19,
+   35,
+   67
+  ]
+ },
+ {
+  "clave": "tanque_en_corte",
+  "modulo": "piezas_gasolina",
+  "llamada": "tanque(n, col)",
+  "video": "La gasolina de tu carro",
+  "nota": "d[\"gasolina\"].scale.z = nivel en mm; el flotador sigue el nivel.",
+  "ok": true,
+  "firma": "tanque(name, col, ancho=340.0, fondo=180.0, alto=150.0)",
+  "doc": "Un tramo del tanque de plástico, en corte, con la gasolina y el módulo de la bomba adentro. Origen: el centro del fondo del tanque. Devuelve dict: raiz, gasolina (su escala z es el nivel), bomba, motorcito…",
+  "devuelve": "dict: raiz, casco, gasolina, bomba, motorcito, flotador, salida, alto, alto_in",
+  "objetos": 61,
+  "tam_mm": [
+   345,
+   143,
+   191
+  ]
+ },
+ {
+  "clave": "catalizador",
+  "modulo": "piezas_gasolina",
+  "llamada": "catalizador(n, col)",
+  "video": "La gasolina de tu carro",
+  "nota": "",
+  "ok": true,
+  "firma": "catalizador(name, col, largo=150.0, r=50.0, r_tubo=16.0)",
+  "doc": "Lata de acero inoxidable con un cono a cada lado, en corte, con el panal de cerámica adentro. Su eje es X; el origen, su centro.",
+  "devuelve": "dict: raiz, lata, panal, largo",
+  "objetos": 3,
+  "tam_mm": [
+   300,
+   53,
+   105
+  ]
+ },
+ {
+  "clave": "carro",
+  "modulo": "piezas_gasolina",
+  "llamada": "carro(n, col, interior=False)",
+  "video": "La gasolina de tu carro",
+  "nota": "Escala 1:8 (50 cm). d[\"llantas\"] giran sobre Y.",
+  "ok": true,
+  "firma": "carro(name, col, m_cuerpo=None, interior=True)",
+  "doc": "Carrito de 50 cm (escala 1:8) con el frente hacia +X. Origen: el piso, al centro. Devuelve dict: raiz, cuerpo, llantas, tanque, motor…",
+  "devuelve": "dict: raiz, cuerpo, llantas",
+  "objetos": 47,
+  "tam_mm": [
+   518,
+   214,
+   175
+  ]
+ },
+ {
+  "clave": "carro_fantasma",
+  "modulo": "piezas_gasolina",
+  "llamada": "carro(n, col, m_cuerpo=M_fantasma)",
+  "video": "La gasolina de tu carro",
+  "nota": "El mismo carro transparente, con tanque, línea de gasolina, motor y escape a la vista.",
+  "ok": true,
+  "firma": "carro(name, col, m_cuerpo=None, interior=True)",
+  "doc": "Carrito de 50 cm (escala 1:8) con el frente hacia +X. Origen: el piso, al centro. Devuelve dict: raiz, cuerpo, llantas, tanque, motor…",
+  "devuelve": "dict: raiz, cuerpo, llantas, tanque, tanque_gas, bomba, motor, P_linea, P_escape, catalizador",
+  "objetos": 38,
+  "tam_mm": [
+   521,
+   200,
+   175
+  ]
+ },
+ {
+  "clave": "botella_1_litro",
+  "modulo": "piezas_gasolina",
+  "llamada": "garrafa(n, col)",
+  "video": "La gasolina de tu carro",
+  "nota": "letrero=\"1 L\" se puede cambiar.",
+  "ok": true,
+  "firma": "garrafa(name, col, letrero='1 L')",
+  "doc": "Botella de un litro con la gasolina a la vista (22 cm de alto), tapa negra y etiqueta. Origen: el centro de su base.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 4,
+  "tam_mm": [
+   84,
+   85,
+   216
+  ]
+ },
+ {
+  "clave": "banco_de_motor",
+  "modulo": "piezas_gasolina",
+  "llamada": "base_motor(n, col)",
+  "video": "La gasolina de tu carro",
+  "nota": "",
+  "ok": true,
+  "firma": "base_motor(name, col, alto=125.0)",
+  "doc": "Banco de fierro donde se atornilla el motor de muestra. Origen: el piso; el centro del cigüeñal queda a `alto` mm.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 7,
+  "tam_mm": [
+   300,
+   190,
+   33
+  ]
+ },
+ {
+  "clave": "balanza",
+  "modulo": "ejemplos_gasolina",
+  "llamada": "balanza(n, col)",
+  "video": "La gasolina de tu carro",
+  "nota": "d[\"brazo\"] se ladea sobre Y.",
+  "ok": true,
+  "firma": "balanza(name, col)",
+  "doc": "Balanza de dos platos. Origen: el centro de su base. Devuelve dict: raiz, brazo (se ladea sobre Y), plato_izq, plato_der.",
+  "devuelve": "dict: raiz, brazo, plato_izq, plato_der",
+  "objetos": 9,
+  "tam_mm": [
+   281,
+   87,
+   177
+  ]
+ },
+ {
+  "clave": "atomizador_perfume",
+  "modulo": "ejemplos_gasolina",
+  "llamada": "atomizador(n, col)",
+  "video": "La gasolina de tu carro",
+  "nota": "d[\"cabeza\"] se aprieta.",
+  "ok": true,
+  "firma": "atomizador(name, col)",
+  "doc": "Frasco de perfume con atomizador. Origen: el centro de su base; rocía hacia +X. Devuelve dict: raiz, cabeza (se aprieta), boquilla.",
+  "devuelve": "dict: raiz, cabeza, boquilla",
+  "objetos": 6,
+  "tam_mm": [
+   52,
+   30,
+   104
+  ]
+ },
+ {
+  "clave": "jeringa",
+  "modulo": "ejemplos_gasolina",
+  "llamada": "jeringa(n, col)",
+  "video": "La gasolina de tu carro",
+  "nota": "d[\"embolo\"] se jala hacia +X; d[\"liquido\"] crece con scale.x.",
+  "ok": true,
+  "firma": "jeringa(name, col)",
+  "doc": "Jeringa de 20 ml acostada sobre +X (la punta en el origen, viendo a −X). Devuelve dict: raiz, embolo (se jala hacia +X), liquido (escala x).",
+  "devuelve": "dict: raiz, embolo, liquido",
+  "objetos": 11,
+  "tam_mm": [
+   124,
+   33,
+   33
+  ]
+ },
+ {
+  "clave": "pedales_bici",
+  "modulo": "ejemplos_gasolina",
+  "llamada": "pedalier(n, col)",
+  "video": "La gasolina de tu carro",
+  "nota": "d[\"giro\"] gira sobre Y.",
+  "ok": true,
+  "firma": "pedalier(name, col, esc=0.42)",
+  "doc": "Pedales de bici (a escala): plato, dos bielas y dos pedales. El eje va por Y. Devuelve dict: raiz, giro (gira sobre Y), pedales [2], largo.",
+  "devuelve": "dict: raiz, largo, giro, pedales",
+  "objetos": 16,
+  "tam_mm": [
+   178,
+   118,
+   229
+  ]
+ },
+ {
+  "clave": "bascula_cocina",
+  "modulo": "ejemplos_gasolina",
+  "llamada": "bascula(n, col)",
+  "video": "La gasolina de tu carro",
+  "nota": "d[\"pantalla\"] es el punto donde van los números.",
+  "ok": true,
+  "firma": "bascula(name, col)",
+  "doc": "Báscula de cocina con pantalla. Origen: el centro de su base; el plato queda a 30 mm. Devuelve dict: raiz, pantalla (punto para los números).",
+  "devuelve": "dict: raiz, pantalla",
+  "objetos": 3,
+  "tam_mm": [
+   170,
+   202,
+   30
+  ]
+ },
+ {
+  "clave": "pila_aa",
+  "modulo": "piezas_taladro",
+  "llamada": "pila(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "pila(name, col)",
+  "doc": "Pila AA (Ø14.5 × 50.5), acostada sobre X: el polo + mira a +X. Con los colores del canal.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 5,
+  "tam_mm": [
+   51,
+   15,
+   15
+  ]
+ },
+ {
+  "clave": "iman_barra",
+  "modulo": "piezas_taladro",
+  "llamada": "iman(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "El rojo del polo norte es el color real del imán de escuela.",
+  "ok": true,
+  "firma": "iman(name, col)",
+  "doc": "Imán de barra de escuela: la mitad de arriba roja (N) y la de abajo azul (S). 44 × 28 × 12, centrado en su origen.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 4,
+  "tam_mm": [
+   44,
+   28,
+   12
+  ]
+ },
+ {
+  "clave": "soporte_con_buje",
+  "modulo": "piezas_taladro",
+  "llamada": "soporte(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "soporte(name, col, alto=49.0)",
+  "doc": "Poste con buje para el eje (el buje queda en el origen; la base, alto mm más abajo).",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 5,
+  "tam_mm": [
+   14,
+   26,
+   58
+  ]
+ },
+ {
+  "clave": "eje",
+  "modulo": "piezas_taladro",
+  "llamada": "eje(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "eje(name, col)",
+  "doc": "",
+  "devuelve": "el objeto",
+  "objetos": 1,
+  "tam_mm": [
+   146,
+   8,
+   8
+  ]
+ },
+ {
+  "clave": "bobina",
+  "modulo": "piezas_taladro",
+  "llamada": "bobina(n, col, mat_corriente('cobre_' + n))",
+  "video": "Las chispas de tu taladro",
+  "nota": "Con mat_corriente y corre() se ve pasar la corriente.",
+  "ok": true,
+  "firma": "bobina(name, col, m, vueltas=14, hx=16.0, hy=17.0, r=0.55, capas=3)",
+  "doc": "Bobina rectangular de alambre (plano XY local, normal Z; los lados largos van paralelos al eje X). Un solo tubo de punta a punta: un modificador Build la «enrolla».",
+  "devuelve": "el objeto",
+  "objetos": 1,
+  "tam_mm": [
+   47,
+   35,
+   3
+  ]
+ },
+ {
+  "clave": "conmutador",
+  "modulo": "piezas_taladro",
+  "llamada": "conmutador(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "conmutador(name, col, n=24, x0=-46.0, x1=-28.0, r0=9.5, r1=12.0, hueco=2.4, gancho=True)",
+  "doc": "n barras de cobre alrededor de un buje aislante. La barra k queda centrada a k·(360/n)° contando desde abajo (-Z) hacia +Y; con n = 2 los huecos quedan en ±Y, justo donde rozan las escobillas.",
+  "devuelve": "tupla de 2",
+  "objetos": 25,
+  "tam_mm": [
+   20,
+   29,
+   29
+  ]
+ },
+ {
+  "clave": "armadura",
+  "modulo": "piezas_taladro",
+  "llamada": "armadura(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "armadura(name, col, R=20.0, L=36.0, ranuras=12)",
+  "doc": "Paquete de láminas con ranuras, el cobre dentro de cada ranura y el moño de cobre en cada extremo. Sin eje ni conmutador.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 17,
+  "tam_mm": [
+   53,
+   40,
+   40
+  ]
+ },
+ {
+  "clave": "puntas_al_conmutador",
+  "modulo": "piezas_taladro",
+  "llamada": "puntas_al_conmutador(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "puntas_al_conmutador(name, col, n=24, x_arm=-18.5, x_gancho=-29.5, r_arm=15.0, r_gancho=13.6)",
+  "doc": "Los alambres que bajan del moño de la armadura al gancho de cada barra del conmutador.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 24,
+  "tam_mm": [
+   14,
+   32,
+   32
+  ]
+ },
+ {
+  "clave": "escobilla_de_alambre",
+  "modulo": "piezas_taladro",
+  "llamada": "escobilla_alambre(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "escobilla_alambre(name, col, lado=-1)",
+  "doc": "La primera «escobilla»: un alambre de cobre con resorte que roza el conmutador. lado = -1 (frente, -Y) o +1 (atrás).",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 3,
+  "tam_mm": [
+   10,
+   20,
+   52
+  ]
+ },
+ {
+  "clave": "escobilla_de_carbon",
+  "modulo": "piezas_taladro",
+  "llamada": "escobilla(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "desgaste(carbon, resorte, claves) la va gastando.",
+  "ok": true,
+  "firma": "escobilla(name, col, lado=-1, poste=True)",
+  "doc": "Escobilla de verdad: bloque de carbón en su tubo de latón, resorte, tapa y trencilla de cobre, sobre un poste. Devuelve (vacío, carbón, resorte). El carbón se gasta por la cara que roza: se anima con desgaste().",
+  "devuelve": "tupla de 3",
+  "objetos": 9,
+  "tam_mm": [
+   16,
+   30,
+   59
+  ]
+ },
+ {
+  "clave": "estator",
+  "modulo": "piezas_taladro",
+  "llamada": "estator(n, col, mat_corriente('cobre_campo_' + n, hilos=40, paso=0.02, fuerza=7.0))",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "estator(name, col, m_campo)",
+  "doc": "Paquete de láminas con los polos arriba y abajo, y una bobina de campo en cada polo. Devuelve (vacío, [bobinas]).",
+  "devuelve": "tupla de 2",
+  "objetos": 9,
+  "tam_mm": [
+   51,
+   66,
+   89
+  ]
+ },
+ {
+  "clave": "mandril_con_broca",
+  "modulo": "piezas_taladro",
+  "llamada": "mandril(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "Gira sobre X.",
+  "ok": true,
+  "firma": "mandril(name, col, broca=75.0)",
+  "doc": "Mandril con su broca; entra por x = 0 y la punta de la broca queda en x = 56 + broca. Gira sobre X.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 7,
+  "tam_mm": [
+   131,
+   42,
+   42
+  ]
+ },
+ {
+  "clave": "taladro",
+  "modulo": "piezas_taladro",
+  "llamada": "taladro(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "Carcasa alrededor del motor; d[\"tapa\"] se quita.",
+  "ok": true,
+  "firma": "taladro(name, col, rejillas=True, cable=True, bateria=False, cuerpo=None)",
+  "doc": "Taladro alrededor del motor (eje X en el origen). Devuelve un dict: raiz, tapa (la mitad de arriba, que se quita), mandril (gira), gatillo. rejillas: las ranuras sobre las escobillas, por donde se ven las chispas.",
+  "devuelve": "dict: raiz, tapa, mandril, gatillo, tapaesc",
+  "objetos": 33,
+  "tam_mm": [
+   502,
+   515,
+   100
+  ]
+ },
+ {
+  "clave": "munieco_madera",
+  "modulo": "ejemplos_taladro",
+  "llamada": "munieco(n, col, M_azul)",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "munieco(name, col, m)",
+  "doc": "Muñequito de madera (cuerpo de color y cabeza de madera). Origen en los pies.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 2,
+  "tam_mm": [
+   15,
+   15,
+   38
+  ]
+ },
+ {
+  "clave": "cuerda_con_muniecos",
+  "modulo": "ejemplos_taladro",
+  "llamada": "cuerda(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "cuerda(name, col)",
+  "doc": "Cuatro muñequitos jalan la misma cuerda, amarrada a una caja pesada. Devuelve (raíz, [muñecos], caja, cuerda).",
+  "devuelve": "tupla de 4",
+  "objetos": 12,
+  "tam_mm": [
+   207,
+   49,
+   46
+  ]
+ },
+ {
+  "clave": "columpio",
+  "modulo": "ejemplos_taladro",
+  "llamada": "columpio(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "El pivote se gira sobre Y para mecerlo.",
+  "ok": true,
+  "firma": "columpio(name, col)",
+  "doc": "Columpio de parque con un muñequito. Devuelve (raíz, pivote): el pivote se gira sobre Y para mecerlo.",
+  "devuelve": "tupla de 2",
+  "objetos": 10,
+  "tam_mm": [
+   72,
+   66,
+   115
+  ]
+ },
+ {
+  "clave": "carrito_juguete",
+  "modulo": "ejemplos_taladro",
+  "llamada": "carrito(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "carrito(name, col)",
+  "doc": "Carrito de juguete con el freno de mano puesto (la palanca amarilla levantada). Devuelve (raíz, [llantas]).",
+  "devuelve": "tupla de 2",
+  "objetos": 14,
+  "tam_mm": [
+   86,
+   49,
+   57
+  ]
+ },
+ {
+  "clave": "embudo_con_vaso",
+  "modulo": "ejemplos_taladro",
+  "llamada": "embudo(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "gotas(n, col, padre, t0, t1) le echa agua.",
+  "ok": true,
+  "firma": "embudo(name, col)",
+  "doc": "Embudo amarillo sobre un tripié de alambre, con un vaso abajo. Devuelve la raíz. La boca está en z = 150, el pico en z = 62.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 6,
+  "tam_mm": [
+   92,
+   94,
+   150
+  ]
+ },
+ {
+  "clave": "lapiz",
+  "modulo": "ejemplos_taladro",
+  "llamada": "lapiz(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "lapiz(name, col)",
+  "doc": "Lápiz amarillo. La punta de grafito está en el origen y el lápiz sube por +z local.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 5,
+  "tam_mm": [
+   7,
+   7,
+   151
+  ]
+ },
+ {
+  "clave": "pared_con_contacto",
+  "modulo": "ejemplos_taladro",
+  "llamada": "pared_enchufe(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "pared_enchufe(name, col)",
+  "doc": "Un pedazo de pared con su contacto doble (de frente a la cámara, que mira hacia +Y). La cara de la placa queda en y = 0.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 12,
+  "tam_mm": [
+   300,
+   20,
+   260
+  ]
+ },
+ {
+  "clave": "clavija_con_cable",
+  "modulo": "ejemplos_taladro",
+  "llamada": "clavija(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "clavija(name, col, cable_a=((0, -40, 0), (0, -70, -20), (-30, -110, -78), (-120, -150, -82), (-260, -160, -82)))",
+  "doc": "Clavija de dos patas. El origen es la cara que pega con la placa; las patas salen hacia +Y. El cable va pegado a ella.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 5,
+  "tam_mm": [
+   274,
+   180,
+   97
+  ]
+ },
+ {
+  "clave": "aspiradora",
+  "modulo": "ejemplos_taladro",
+  "llamada": "aspiradora(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "El cuerpo es rojo: cambiarle el color antes de usarla (el rojo no va en el canal).",
+  "ok": true,
+  "firma": "aspiradora(name, col)",
+  "doc": "Aspiradora de tambor, sencilla: cuerpo rojo acostado, llantas, manguera y asa. El frente mira a +X.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 8,
+  "tam_mm": [
+   299,
+   271,
+   224
+  ]
+ },
+ {
+  "clave": "dedo",
+  "modulo": "ayudas",
+  "llamada": "dedo(n, col)",
+  "video": "El hoyito de tu lata",
+  "nota": "orienta(dedo, hacia, uña) lo apunta.",
+  "ok": true,
+  "firma": "dedo(name, col)",
+  "doc": "Dedo de verdad (piel y uña). El vacío está en la punta; el dedo sube por +z local y la uña mira a +y local.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 2,
+  "tam_mm": [
+   18,
+   16,
+   130
+  ]
+ },
+ {
+  "clave": "flecha",
+  "modulo": "ayudas",
+  "llamada": "flecha3d(n, (0, 0, 0), (0, 0, 1), 60, col, mat_luz('flecha_' + n, AMARILLO, 3.2), grueso=1.6)",
+  "video": "Las chispas de tu taladro",
+  "nota": "animacion.flecha() la hace crecer y la esconde sola.",
+  "ok": true,
+  "firma": "flecha3d(name, base, dirv, largo, col, m, grueso=0.8)",
+  "doc": "Flecha de fuerza: nace en base (mm) y apunta hacia dirv. largo y grueso en mm. Devuelve el vacío de la base.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 2,
+  "tam_mm": [
+   8,
+   8,
+   60
+  ]
+ },
+ {
+  "clave": "flecha_curva",
+  "modulo": "ayudas",
+  "llamada": "flecha_curva(n, 30, 20, 300, (0, 0, 0), col, mat_luz('flechac_' + n, AMARILLO, 3.2), grueso=1.6, eje='y')",
+  "video": "Las chispas de tu taladro",
+  "nota": "",
+  "ok": true,
+  "firma": "flecha_curva(name, R, a0, a1, cen, col, m, grueso=0.9, eje='x')",
+  "doc": "Flecha en arco (para «gira hacia allá») de radio R (mm), de a0 a a1 grados alrededor del eje, centrada en cen (mm).",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 2,
+  "tam_mm": [
+   61,
+   9,
+   64
+  ]
+ },
+ {
+  "clave": "numero",
+  "modulo": "formas",
+  "llamada": "numero(n, '10', 40, (0, 0, 0), col, None, rot=(1.5708, 0, 0), extrude=1.0)",
+  "video": "La gasolina de tu carro",
+  "nota": "",
+  "ok": true,
+  "firma": "numero(name, txt, tam, loc_mm, col, padre, rot=(0, 0, 0), m=None, extrude=0.3)",
+  "doc": "Número o texto corto en 3D (tam en mm), del amarillo del canal y con luz propia.",
+  "devuelve": "el objeto",
+  "objetos": 1,
+  "tam_mm": [
+   31,
+   0,
+   22
+  ]
+ },
+ {
+  "clave": "palomita",
+  "modulo": "formas",
+  "llamada": "palomita(n, col)",
+  "video": "La gasolina de tu carro",
+  "nota": "",
+  "ok": true,
+  "firma": "palomita(name, col, m=None)",
+  "doc": "Palomita (✓) de 30 mm, acostada en el plano XZ viendo a −Y.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 1,
+  "tam_mm": [
+   30,
+   5,
+   27
+  ]
+ },
+ {
+  "clave": "tache",
+  "modulo": "formas",
+  "llamada": "tache(n, col)",
+  "video": "Las chispas de tu taladro",
+  "nota": "Azul pizarra (el del taladro era rojo).",
+  "ok": true,
+  "firma": "tache(name, col, m=None)",
+  "doc": "Tache (✗) de 24 mm, en el plano XZ viendo a −Y. Azul pizarra: el rojo no se usa en el canal.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 2,
+  "tam_mm": [
+   28,
+   6,
+   28
+  ]
+ },
+ {
+  "clave": "flujo",
+  "modulo": "formas",
+  "llamada": "flujo(n, [(0, 0, 0), (40, 0, 30), (90, 0, 34), (140, 0, 0)], [(0.0, 9.0)], 10, 5.0, mat_alfa('gota_' + n, (1.0, 0.55, 0.05), 0.9, rough=0.1, luz=1.6), 1.6, col)",
+  "video": "La gasolina de tu carro",
+  "nota": "Bolitas que recorren un camino: gasolina, aire, gases, calor, agua.",
+  "ok": true,
+  "firma": "flujo(name, pts, tramos, n, r, m, dur, col, padre=None, disperso=2.0, r_fin=None, semilla=1, aplasta=1.0)",
+  "doc": "Bolitas que recorren un camino (pts en mm, locales a padre) una tras otra durante los tramos [(t0, t1)]. Cada una tarda dur segundos en recorrerlo; van separadas parejo. r_fin: tamaño al llegar (crecen o se achican).",
+  "devuelve": "lista de 10 objetos",
+  "objetos": 10,
+  "tam_mm": [
+   133,
+   11,
+   38
+  ]
+ },
+ {
+  "clave": "chispas",
+  "modulo": "ayudas",
+  "llamada": "chispero(n, None, (0, 0, 20), [(0.0, 9.0, 1.2)], col, n=8, radio=10.0, tam=2.4, luz=0.25, dir_=(0, -0.6, 1))",
+  "video": "Las chispas de tu taladro",
+  "nota": "Chispitas azules que saltan durante sus tramos, con su luz.",
+  "ok": true,
+  "firma": "chispero(name, padre, cen, tramos, col, n=5, radio=3.0, tam=0.55, semilla=1, luz=0.6, dir_=(0, -1, 0), cada=1)",
+  "doc": "Chispitas azules que saltan en cen (mm, local a padre) durante los tramos [(t0, t1, fuerza 0–1.5)]. Son n rayitas que cambian de lugar cada cuadro, y una luz chiquita que parpadea con ellas. cada=2: un cuadro sí y uno no.",
+  "devuelve": "el vacío del que cuelga todo",
+  "objetos": 8,
+  "tam_mm": [
+   33,
+   22,
+   30
+  ]
+ }
+]
