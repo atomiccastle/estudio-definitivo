@@ -18,10 +18,11 @@ def argumentos():
     return modo, f0, f1
 
 
-def configurar_render(modo='borrador', vidrio=False, pct_borrador=37, carpeta=None):
+def configurar_render(modo='borrador', vidrio=False, pct_borrador=37, carpeta=None, barrido=False):
     """Cycles: 8 muestras adaptativas (umbral 0.08), OIDN, rebotes cortos, datos persistentes, AgX,
     1440x2560 en final y pct_borrador % en borrador, PNG sin sobrescribir y con marcadores (se puede repartir y reanudar).
-    vidrio=True sube los rebotes de transmisión (vidrio, agua): con 3 el vidrio se ve oscuro."""
+    vidrio=True sube los rebotes de transmisión (vidrio, agua): con 3 el vidrio se ve oscuro.
+    barrido=True: el barrido de movimiento también sale en el borrador (videos con movimiento.py), para revisar lo mismo que se va a publicar."""
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
     prefs = bpy.context.preferences.addons['cycles'].preferences
@@ -50,7 +51,8 @@ def configurar_render(modo='borrador', vidrio=False, pct_borrador=37, carpeta=No
     # tamaño: final nunca menos de 1440x2560 (9:16)
     sc.render.resolution_x, sc.render.resolution_y = 1440, 2560
     sc.render.resolution_percentage = 100 if modo == 'final' else pct_borrador
-    sc.render.use_motion_blur = modo == 'final'
+    sc.render.use_motion_blur = modo == 'final' or barrido
+    sc['barrido'] = bool(barrido)         # lo lee tools/render_planos.py
     # salida: frames_<modo>/f_0001.png ...
     sc.render.image_settings.file_format = 'PNG'
     out_dir = carpeta or os.path.join(HERE, 'frames_' + modo); os.makedirs(out_dir, exist_ok=True)

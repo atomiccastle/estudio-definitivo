@@ -24,6 +24,16 @@ Salen de las notas de revisión de varios videos. Cumplirlas desde el primer bor
 - Todo en 3D. El 2D solo donde el usuario lo pida, y sin transición de 2D a 3D.
 
 ## 3. Cámara y ritmo
+**Movimiento** (con `codigo/biblioteca/movimiento.py`; reglas completas en «Movimiento» de `codigo/biblioteca/LEEME.md`; ejemplo en `codigo/ejemplo-movimiento/`):
+- Las cámaras van con `plano_vivo`: pasan por varias paradas sin detenerse y **llegan al corte en movimiento**. Con dos claves por plano, la cámara arranca y termina parada en cada corte y el video se siente quieto.
+- Todas giran hacia el mismo lado, y en cada parada miran lo que la voz nombra en ese segundo.
+- Las piezas pesan: caen (`cae`), chocan en un segundo exacto, rebotan tantito y lo que recibe el golpe se mece (`se_mece`). La cámara da una sacudidita en el choque. Nada entra flotando.
+- Antes de un golpe, un instante de impulso; el aparato se arma en cascada, una pieza tras otra, al ritmo de la voz.
+- Cada choque con su sonido en ese mismo cuadro; los letreros entran de golpe cuando su pieza ya llegó.
+- `configurar_render(MODO, barrido=True)`: el barrido de movimiento también en el borrador.
+- Si `revisar_planos` avisa «CAMARA FUERA DEL CUARTO», la cámara atraviesa una pared y el cuadro sale gris.
+
+**Ritmo:**
 - Algo cambia cada 2 a 3 segundos. Ningún plano quieto de más de 3 s.
 - Se alterna acercamiento y plano abierto; nada de media pantalla vacía.
 - Las tomas de cerca van nítidas: abertura de 3 % de la distancia o menos.
@@ -51,7 +61,7 @@ El logo y el nombre del canal van en un objeto que salga varias veces (`calcoman
 3. La animación aparte (`animar.py`), con los tiempos de `words.json`.
 4. Un cuadro de cada plano (`tools/planos.py`), corregido en 3 o 4 pasadas: encuadres, dedos que tapan, flechas de punta, piezas escondidas.
 
-Un video completo de ejemplo está en `codigo/ejemplo-video/`; el machote para empezar, en `codigo/plantilla-blender/`.
+Un video completo de ejemplo está en `codigo/ejemplo-video/` (10 segundos con el movimiento nuevo en `codigo/ejemplo-movimiento/`); el machote para empezar, en `codigo/plantilla-blender/`.
 
 ## 8. Render
 - Blender 5.3 sin ventana: `blender -b --factory-startup --python animar.py -- borrador 1 0`. Escena en metros; las medidas en mm × 0.001.

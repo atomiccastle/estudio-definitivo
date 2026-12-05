@@ -11,5 +11,6 @@
   "escenas": [
     { "name": "El cubo llega a la mesa", "t0": 0, "t1": 3.0 }
   ],
-  "letreros": []
+  "letreros": [],
+  "ingles": { "CUBO": "CUBE" }
 }

@@ -28,7 +28,7 @@ def abre():
     sc.cycles.device = 'GPU'
     if op.get('cpu'): sc.cycles.device = 'CPU'; sc.cycles.denoising_use_gpu = False; sc.render.threads_mode = 'FIXED'; sc.render.threads = int(op['cpu'])
     sc.render.resolution_percentage = pct
-    sc.render.use_motion_blur = op.get('final') == '1'
+    sc.render.use_motion_blur = op.get('final') == '1' or bool(sc.get('barrido'))
     sc.render.use_overwrite = False; sc.render.use_placeholder = False
     return sc
 

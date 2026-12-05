@@ -5,6 +5,8 @@
 # Si falta un cuadro, repite el anterior (sirve para ver un borrador a medias). Sin audio/mix.wav, sale en silencio.
 import sys, os, subprocess, json, math
 from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
+# sin color de cine (pedido del usuario el 22-nov-2026: luces suaves, colores y detalles a la vista)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODO = sys.argv[1] if len(sys.argv) > 1 else 'borrador'
@@ -16,7 +18,12 @@ FONT = os.path.join(HERE, 'assets', 'fonts', 'Nunito.ttf')
 INK = (13, 17, 29)                                   # tinta del canal #0D111D
 ETIQ_FILE = os.path.join(HERE, 'etiquetas.json')
 ETIQ = json.load(open(ETIQ_FILE, encoding='utf-8')) if os.path.exists(ETIQ_FILE) else []
+# Zona segura: lo más estricto de TikTok, Reels y Shorts (igual que ZONAS_REDES del Video Hub): x de 6 a 80 %, y de 12 a 75 %.
+# Nota del 29-nov-2026: los letreros llegaban al 87 % del ancho y tapaban los botones de la derecha.
+SEGURA = (0.06, 0.12, 0.80, 0.75)
 LETREROS = VIDEO.get('letreros', [])                 # [[desde, hasta, "TEXTO"], …] grandes, abajo y sin flecha
+# nombre en inglés debajo de cada letrero (término técnico real, no traducción literal): video.json → "ingles": {"FUSIBLE": "FUSE"}
+INGLES = VIDEO.get('ingles', {})
 
 
 def ease(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
@@ -40,6 +47,12 @@ def flecha(d, p0, p1, w, col):
     d.polygon([p1, a1, a2], fill=col)
 
 
+def golpe(x):
+    """El letrero entra de golpe: llega a 112 % y regresa a su tamaño (x en segundos)."""
+    if x <= 0: return 0.0
+    return 1 - math.exp(-x * 13) * math.cos(x * 17)
+
+
 def etiquetas(im, t, f):
     W, H = im.size
     for e in ETIQ:
@@ -47,23 +60,31 @@ def etiquetas(im, t, f):
         if not (a - 0.05 <= t <= b): continue
         pos = e['pos'].get(str(f))
         if not pos: continue
-        k = ease((t - a) / 0.25); fade = 1 - ease((t - (b - 0.2)) / 0.2); al = int(255 * k * fade)
+        k = ease((t - a) / 0.10); pop = 0.35 + 0.65 * golpe(t - a); k2 = min(1.0, golpe((t - a - 0.08) * 0.8)); fade = 1 - ease((t - (b - 0.2)) / 0.2); al = int(255 * k * fade)
         if al < 3: continue
         ax, ay = pos[0] * W, (1 - pos[1]) * H
-        txt = e['texto']; size = int(W * (0.075 if len(txt) <= 8 else 0.062))
-        f_ = font(size)
+        # letra chica (6.4 % del ancho, 5.2 % si es largo) y, debajo, el inglés: que no tape la pieza
+        txt = e['texto']; size = max(8, int(W * (0.064 if len(txt) <= 10 else 0.052) * pop))
+        en = INGLES.get(txt, ''); size_en = max(8, int(size * 0.62))   # el inglés más grande y grueso (review de vidIQ)
+        f_, f_en = font(size), font(size_en)
         layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
-        tw = d.textlength(txt, font=f_)
-        # el texto va arriba y hacia el lado con más espacio; la flecha baja hasta la pieza
-        side = -1 if ax > W * 0.5 else 1
-        cx = min(max(ax + side * W * 0.16, tw / 2 + W * 0.05), W - tw / 2 - W * 0.05)
-        cy = min(max(ay - H * 0.16, H * 0.1), H * 0.9)
-        tx, ty = cx - tw / 2, cy - size * 0.6
-        start = (cx, cy + size * 0.55)
-        end = (start[0] + (ax - start[0]) * (0.92 * k), start[1] + (ay - start[1]) * (0.92 * k))
+        tw = max(d.textlength(txt, font=f_), d.textlength(en, font=f_en) if en else 0)
+        # el texto va arriba y hacia el lado con más espacio; la flecha sale debajo de las dos líneas
+        if 'lado' not in e:   # se escoge una vez, con toda la vida del letrero: si no, brinca de lado cuando la cámara gira
+            xs = [p[0] for p in e['pos'].values() if p]; e['lado'] = -1 if sum(xs) / len(xs) > 0.5 else 1
+        side = e['lado']
+        # zona segura (la del hub: la más estricta de TikTok, Reels y Shorts): lejos de la barra de arriba, de los botones y del texto de abajo
+        cx = min(max(ax + side * W * 0.16, tw / 2 + W * SEGURA[0]), W * SEGURA[2] - tw / 2)
+        cy = min(max(ay - H * 0.16, H * (SEGURA[1] + 0.05)), H * (SEGURA[3] - 0.06))
+        tx, ty = cx - d.textlength(txt, font=f_) / 2, cy - size * 0.6
+        start = (cx, cy + size * 0.55 + (size_en * 1.15 if en else 0))
+        end = (start[0] + (ax - start[0]) * (0.92 * k2), start[1] + (ay - start[1]) * (0.92 * k2))
         sw = max(3, size // 9)
         flecha(d, start, end, sw + 6, (*INK, al)); flecha(d, start, end, sw, (255, 255, 255, al))
         d.text((tx, ty), txt, font=f_, fill=(255, 255, 255, al), stroke_width=max(2, size // 9), stroke_fill=(*INK, al))
+        if en:
+            d.text((cx - d.textlength(en, font=f_en) / 2, cy + size * 0.5), en, font=f_en, fill=(255, 255, 255, al),
+                   stroke_width=max(2, size_en // 7), stroke_fill=(*INK, al))
         im.alpha_composite(layer)
     return im
 
@@ -74,11 +95,23 @@ def letreros(im, t):
         if not (a - 0.05 <= t <= b): continue
         k = ease((t - a) / 0.22); alpha = k * (1 - ease((t - (b - 0.2)) / 0.2))
         if alpha <= 0.01: continue
-        size = int(W * (0.105 if len(txt) <= 10 else 0.085) * (0.85 + 0.15 * k))
         layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
-        f = font(size); w = d.textlength(txt, font=f)
-        d.text(((W - w) / 2, H * 0.74), txt, font=f, fill=(255, 255, 255, int(255 * alpha)),
+        en = INGLES.get(txt)
+        # zona segura (la del hub): 6 % libre a la izquierda, 20 % a la derecha (botones), 25 % abajo (texto de la app); centrado en ella
+        x0, x1, y_max = W * SEGURA[0], W * SEGURA[2], H * SEGURA[3]
+        size = int(W * (0.105 if len(txt) <= 10 else 0.085) * (0.85 + 0.15 * k))
+        while size > 8:   # si no cabe a lo ancho, se achica
+            fe = font(int(size * 0.6))
+            if max(d.textlength(txt, font=font(size)), d.textlength(en, font=fe) if en else 0) <= x1 - x0: break
+            size -= 1
+        f = font(size); w = d.textlength(txt, font=f); cx = (x0 + x1) / 2
+        y = min(H * 0.66, y_max - size * (1.15 + (0.75 if en else 0)))   # todo el bloque termina arriba de la zona de abajo
+        d.text((cx - w / 2, y), txt, font=f, fill=(255, 255, 255, int(255 * alpha)),
                stroke_width=max(2, size // 9), stroke_fill=(*INK, int(255 * alpha)))
+        if en:   # el inglés debajo, más chico (regla del canal: letreros en español con el inglés abajo)
+            fe = font(int(size * 0.6)); we = d.textlength(en, font=fe)
+            d.text((cx - we / 2, y + size * 1.15), en, font=fe, fill=(255, 255, 255, int(255 * alpha)),
+                   stroke_width=max(2, size // 12), stroke_fill=(*INK, int(255 * alpha)))
         im.alpha_composite(layer)
     return im
 

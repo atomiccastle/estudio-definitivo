@@ -73,6 +73,12 @@ def revisar_planos(shots, largo_max=4.0):
     for i, s_ in enumerate(shots):
         assert s_[1] > s_[0] + 0.2, ('plano muy corto', i, s_[0], s_[1])
         if s_[1] - s_[0] > largo_max: print('PLANO LARGO', i, round(s_[0], 2), round(s_[1] - s_[0], 2))
+    lado = {n: bpy.data.objects.get(n) for n in ('pared_lado', 'pared_otro_lado')}      # ¿alguna cámara atraviesa una pared del cuarto? (el cuadro sale gris)
+    if all(lado.values()):
+        x0, x1 = lado['pared_lado'].location.x + 0.02, lado['pared_otro_lado'].location.x - 0.02
+        for i, s_ in enumerate(shots):
+            fuera = [round(k[0], 2) for k in s_[2] if not x0 < k[1][0] < x1] if isinstance(s_[2], list) else [s_[j] for j in (0, 1) if not x0 < s_[2 + j][0][0] < x1]
+            if fuera: print('CAMARA FUERA DEL CUARTO en el plano', i, 'segundos', fuera[0], 'a', fuera[-1], '(menos ancho, lente más corto o az más de frente)')
     print('PLANOS', len(shots), flush=True)
 
 

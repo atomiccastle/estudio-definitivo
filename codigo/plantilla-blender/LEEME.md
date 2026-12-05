@@ -14,8 +14,8 @@ Copy-Item -Recurse _plantilla-blender mi-video
 
 Luego, dentro de `mi-video/`:
 
-1. **`video.json`**: título, nombre del MP4 final (`salida`), `duracion` en segundos, las `escenas` (salen en la vista previa) y la voz, la música y el fondo.
-2. **`animar.py`**: es **el único archivo de Python que se edita**. Ahí van las piezas, cuándo entra cada una (tiempos de `words.json`), los planos de cámara (`SHOTS`) y las etiquetas con flecha (`ETIQ`). Trae de ejemplo un cubo que cae en la mesa.
+1. **`video.json`**: título, nombre del MP4 final (`salida`), `duracion` en segundos, las `escenas` (salen en la vista previa) y la voz, la música y el fondo. En `ingles` va el nombre en inglés de cada letrero.
+2. **`animar.py`**: es **el único archivo de Python que se edita**. Ahí van las piezas, cuándo entra cada una (tiempos de `words.json`), los planos de cámara (`SHOTS`) y las etiquetas con flecha (`ETIQ`). Trae de ejemplo un cubo que cae en la mesa con peso. El movimiento sigue las reglas de «Movimiento» en `_biblioteca/LEEME.md`.
 3. **`cues.json`**: los efectos de sonido, `[segundo, "archivo", volumen, "qué es"]`.
 4. La voz de Montero va en `assets/vo/voz.wav` (o lo que diga `voz` en `video.json`), y su texto en `words.json`:
    `..\.venv\Scripts\python.exe tools\transcribe.py assets\vo\voz.wav words.json "nombres de las piezas"`

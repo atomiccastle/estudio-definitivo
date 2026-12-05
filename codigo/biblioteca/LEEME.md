@@ -22,6 +22,7 @@ SET = mesa_y_cuarto()
 from ayudas import *                # DESPUÉS las piezas: al importarse crean sus materiales,
 from formas import *                # y nueva_escena() borra todo lo que hubiera antes
 from animacion import *
+from movimiento import *
 import piezas_gasolina as PG, piezas_taladro as PT, ejemplos_gasolina as EG, ejemplos_taladro as ET
 
 COL = coleccion('piezas')
@@ -45,6 +46,7 @@ car = PG.carro('carro', COL); car['raiz'].location = (-0.3, 0, 0)
 | `ayudas.py` | Tubos, piezas de revolución, resortes, texto 3D, flechas, dedo, chispas, corriente que se ve correr, mover / girar / esconder |
 | `formas.py` | Materiales transparentes y de gas, piezas recortadas de un contorno, prismas, `flujo()` (bolitas que recorren un camino), números, palomita, tache |
 | `animacion.py` | `Voz` (tiempos sacados de `words.json`), cámaras por ancho (`plano`), `resaltar`, `flecha`, `esconder`, `Giro`, `Claves` |
+| `movimiento.py` | Piezas con peso (`cae`, `caida`, `se_mece`, `resorte`, `amortigua`) y cámaras que no frenan en los cortes (`plano_vivo`). Ver «Movimiento» |
 | `piezas_gasolina.py`, `ejemplos_gasolina.py` | Motor en corte, bujía, inyector, tanque con su bomba, catalizador, carro, botella; balanza, atomizador, jeringa, pedales, báscula |
 | `piezas_taladro.py`, `ejemplos_taladro.py` | Pila, imán, bobina, conmutador, armadura, escobillas, estator, mandril, taladro; muñecos, columpio, carrito, embudo, lápiz, contacto, clavija, aspiradora |
 | `registro.py` | La lista de todo (de aquí sale el catálogo) |
@@ -52,6 +54,25 @@ car = PG.carro('carro', COL); car['raiz'].location = (-0.3, 0, 0)
 | `tools/comparar_ref.py` | La hoja foto contra modelo: lado a lado, encimadas, las orillas de la foto en naranja y los colores de cada una (con `.venv`, fuera de Blender) |
 | `tools/render_planos.py` | Renderiza un video plano por plano, cargando solo lo que sale en cada uno. Lo usan los botones «Crear borrador» y «Empezar render» del Video Hub. Antes, `animar.py -- borrador` (o `final`) guarda la escena |
 | `polyhaven.py` | Fondos de luz (HDRI), texturas y modelos escaneados de Poly Haven, bajados una vez a `polyhaven/` (ver abajo) |
+
+## Movimiento (todos los videos nuevos, desde el 4-dic-2026)
+
+El usuario lo pidió («que se vean con más motion») y aprobó la prueba de `ejemplo-movimiento/`.
+Antes, la cámara arrancaba y terminaba parada en cada plano: iba casi quieta en 2 de cada 3 segundos.
+
+1. **Las cámaras van con `plano_vivo`**, no con `plano`: pasan por 2 a 5 paradas sin detenerse y llegan al corte en movimiento.
+   Todas giran hacia el mismo lado (az siempre crece) y el ancho cambia bastante dentro del plano (de 1.5 a 3 veces).
+2. **La cámara sigue la acción:** en cada parada se mira lo que la voz nombra en ese segundo. Nunca se aleja de lo que se está explicando.
+3. **Las piezas pesan:** llegan con `cae` (o `caida` / `resorte`), chocan en un segundo exacto y rebotan tantito. Nada entra flotando ni frena solo.
+   Lo que recibe el golpe se mece (`se_mece`) y la cámara da una sacudidita (`golpes=[(t, 0.02 a 0.035)]`).
+4. **Antes de un golpe, un instante de impulso** (la pieza se hace tantito para atrás) y, entre golpe y golpe, un respiro: rápido, lento, rápido.
+5. **El aparato se arma en cascada:** una pieza tras otra, con 0.3 a 1 s entre choques, al ritmo de la voz. No todas juntas.
+6. **Cada choque tiene su sonido en ese mismo cuadro** (`cues.json`) y los letreros entran de golpe cuando su pieza ya está en su lugar (`componer.py` de la plantilla).
+7. `configurar_render(MODO, barrido=True)`: el barrido de movimiento también sale en el borrador.
+8. Se sigue leyendo todo: si la pieza que se explica no se ve nítida al menos un segundo, se baja la velocidad ahí.
+
+Ejemplo corto: `ejemplo/animar.py`. Ejemplo completo: `../ejemplo-movimiento/animar.py` (un foquito que se arma, se prende y truena).
+Las luces puntuales que queden dentro de un vidrio llevan `visible_camera = visible_transmission = visible_glossy = False`, o se ve la bolita.
 
 ## Poly Haven: materiales y objetos de foto real (desde el 29-nov-2026)
 
