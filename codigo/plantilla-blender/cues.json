@@ -1,5 +1,26 @@
 [
-  [0.25, "whoosh/fs-683101-quick-woosh.ogg", 0.3, "cae el cubo"],
-  [1.05, "impact/kenney-impact-impactsoft-heavy-000.ogg", 0.4, "el cubo pega en la mesa"],
-  [1.2, "kit/tick.ogg", 0.4, "CUBO"]
+ [
+  0.25,
+  "whoosh/fs-683101-quick-woosh.ogg",
+  0.3,
+  "cae el cubo"
+ ],
+ [
+  0.55,
+  "whoosh/fs-683101-quick-woosh.ogg",
+  0.16,
+  "la cámara viaja a la parada 2"
+ ],
+ [
+  0.5800000000000001,
+  "impact/kenney-impact-impactsoft-heavy-000.ogg",
+  0.4,
+  "el cubo pega en la mesa"
+ ],
+ [
+  1.32,
+  "click/kenney-interface-tick-001.ogg",
+  0.12,
+  "llega a la parada 2"
+ ]
 ]

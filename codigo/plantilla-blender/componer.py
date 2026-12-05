@@ -24,6 +24,10 @@ SEGURA = (0.06, 0.12, 0.80, 0.75)
 LETREROS = VIDEO.get('letreros', [])                 # [[desde, hasta, "TEXTO"], …] grandes, abajo y sin flecha
 # nombre en inglés debajo de cada letrero (término técnico real, no traducción literal): video.json → "ingles": {"FUSIBLE": "FUSE"}
 INGLES = VIDEO.get('ingles', {})
+# palabras clave grandes arriba, como Stupy Doo (5-dic-2026): las escribe exportar_palabras() de movimiento.py
+PAL_FILE = os.path.join(HERE, 'palabras.json')
+PALABRAS = json.load(open(PAL_FILE, encoding='utf-8')) if os.path.exists(PAL_FILE) else []
+ROJO = (226, 52, 30)                                 # lo que falla, como él
 
 
 def ease(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
@@ -54,7 +58,10 @@ def golpe(x):
 
 
 def etiquetas(im, t, f):
+    """Etiquetas con flecha. Si dos o más salen a la vez y sus piezas están cerca (5-dic-2026: las tres llaves se enciman),
+    van en una columna del mismo lado, cada una a la altura de su pieza y separadas entre sí: las flechas no se cruzan."""
     W, H = im.size
+    vis = []
     for e in ETIQ:
         a, b = e['desde'], e['hasta']
         if not (a - 0.05 <= t <= b): continue
@@ -62,29 +69,97 @@ def etiquetas(im, t, f):
         if not pos: continue
         k = ease((t - a) / 0.10); pop = 0.35 + 0.65 * golpe(t - a); k2 = min(1.0, golpe((t - a - 0.08) * 0.8)); fade = 1 - ease((t - (b - 0.2)) / 0.2); al = int(255 * k * fade)
         if al < 3: continue
-        ax, ay = pos[0] * W, (1 - pos[1]) * H
         # letra chica (6.4 % del ancho, 5.2 % si es largo) y, debajo, el inglés: que no tape la pieza
         txt = e['texto']; size = max(8, int(W * (0.064 if len(txt) <= 10 else 0.052) * pop))
         en = INGLES.get(txt, ''); size_en = max(8, int(size * 0.62))   # el inglés más grande y grueso (review de vidIQ)
-        f_, f_en = font(size), font(size_en)
-        layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
-        tw = max(d.textlength(txt, font=f_), d.textlength(en, font=f_en) if en else 0)
-        # el texto va arriba y hacia el lado con más espacio; la flecha sale debajo de las dos líneas
         if 'lado' not in e:   # se escoge una vez, con toda la vida del letrero: si no, brinca de lado cuando la cámara gira
             xs = [p[0] for p in e['pos'].values() if p]; e['lado'] = -1 if sum(xs) / len(xs) > 0.5 else 1
-        side = e['lado']
-        # zona segura (la del hub: la más estricta de TikTok, Reels y Shorts): lejos de la barra de arriba, de los botones y del texto de abajo
-        cx = min(max(ax + side * W * 0.16, tw / 2 + W * SEGURA[0]), W * SEGURA[2] - tw / 2)
-        cy = min(max(ay - H * 0.16, H * (SEGURA[1] + 0.05)), H * (SEGURA[3] - 0.06))
-        tx, ty = cx - d.textlength(txt, font=f_) / 2, cy - size * 0.6
-        start = (cx, cy + size * 0.55 + (size_en * 1.15 if en else 0))
-        end = (start[0] + (ax - start[0]) * (0.92 * k2), start[1] + (ay - start[1]) * (0.92 * k2))
-        sw = max(3, size // 9)
+        f_, f_en = font(size), font(size_en)
+        tw = max(f_.getlength(txt), f_en.getlength(en) if en else 0)
+        vis.append(dict(e=e, txt=txt, en=en, size=size, size_en=size_en, f_=f_, f_en=f_en, tw=tw, al=al, k2=k2,
+                        ax=pos[0] * W, ay=(1 - pos[1]) * H, h=size * 1.05 + (size_en * 1.15 if en else 0)))
+    if not vis: return im
+    x_lo, x_hi, y_lo, y_hi = W * SEGURA[0], W * SEGURA[2], H * (SEGURA[1] + 0.05), H * (SEGURA[3] - 0.06)
+    grupo = len(vis) >= 2 and max(math.hypot(p['ax'] - q['ax'], p['ay'] - q['ay']) for p in vis for q in vis) < H * 0.35
+    if grupo:                           # columna al lado con más espacio, fuera de las piezas: la orilla de las letras no pasa de la flecha
+        a_lo, a_hi = min(v['ax'] for v in vis), max(v['ax'] for v in vis)
+        side = -1 if a_lo - x_lo >= x_hi - a_hi else 1
+        espacio = (a_lo - W * 0.035 - x_lo) if side < 0 else (x_hi - a_hi - W * 0.035)
+        for v in vis:                   # si no cabe, en dos renglones; si aún no cabe, más chica (nunca menos de 4 % del ancho)
+            v['lineas'] = [v['txt']]
+            if v['tw'] > espacio and ' ' in v['txt']:
+                ps = v['txt'].split(); cortes = [(' '.join(ps[:n]), ' '.join(ps[n:])) for n in range(1, len(ps))]
+                v['lineas'] = list(min(cortes, key=lambda c: max(v['f_'].getlength(c[0]), v['f_'].getlength(c[1]))))
+            ancho = lambda: max(max(v['f_'].getlength(l) for l in v['lineas']), v['f_en'].getlength(v['en']) if v['en'] else 0)
+            while ancho() > espacio and v['size'] > W * 0.04:
+                v['size'] = int(v['size'] * 0.94); v['size_en'] = max(8, int(v['size'] * 0.62)); v['f_'], v['f_en'] = font(v['size']), font(v['size_en'])
+            v['tw'] = ancho(); v['h'] = v['size'] * 1.05 * len(v['lineas']) + (v['size_en'] * 1.15 if v['en'] else 0)
+        borde = (a_lo - W * 0.035) if side < 0 else (a_hi + W * 0.035)
+        vis.sort(key=lambda v: v['ay']); gap = H * 0.015
+        cys = [vis[0]['ay']]
+        for p, q in zip(vis, vis[1:]): cys.append(max(q['ay'], cys[-1] + (p['h'] + q['h']) / 2 + gap))
+        dy = sum(v['ay'] for v in vis) / len(vis) - sum(cys) / len(cys); cys = [c + dy for c in cys]          # la columna centrada en las piezas
+        dy = max(0, y_lo + vis[0]['h'] / 2 - cys[0]) - max(0, cys[-1] + vis[-1]['h'] / 2 - y_hi); cys = [c + dy for c in cys]
+        for v, cy in zip(vis, cys):
+            v['cx'] = max(x_lo + v['tw'] / 2, min(x_hi - v['tw'] / 2, borde + side * v['tw'] / 2))
+            v['cy'] = cy - v['h'] / 2 + v['size'] * 0.6
+            v['start'] = (v['cx'] - side * (v['tw'] / 2 + W * 0.012), v['cy'] + v['size'] * 0.05 * (len(v['lineas']) - 1) * 10)
+    else:
+        for v in vis:
+            side = v['e']['lado']
+            v['cx'] = min(max(v['ax'] + side * W * 0.16, v['tw'] / 2 + x_lo), x_hi - v['tw'] / 2)
+            v['cy'] = min(max(v['ay'] - H * 0.16, y_lo), y_hi)
+            v['start'] = (v['cx'], v['cy'] + v['size'] * 0.55 + (v['size_en'] * 1.15 if v['en'] else 0))
+    layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
+    for v in vis:                       # primero todas las flechas, encima todos los textos: ninguna flecha tapa una letra
+        al, start = v['al'], v['start']; sw = max(3, v['size'] // 9)
+        end = (start[0] + (v['ax'] - start[0]) * (0.92 * v['k2']), start[1] + (v['ay'] - start[1]) * (0.92 * v['k2']))
         flecha(d, start, end, sw + 6, (*INK, al)); flecha(d, start, end, sw, (255, 255, 255, al))
-        d.text((tx, ty), txt, font=f_, fill=(255, 255, 255, al), stroke_width=max(2, size // 9), stroke_fill=(*INK, al))
-        if en:
-            d.text((cx - d.textlength(en, font=f_en) / 2, cy + size * 0.5), en, font=f_en, fill=(255, 255, 255, al),
+    for v in vis:
+        al, cx, cy, size, size_en = v['al'], v['cx'], v['cy'], v['size'], v['size_en']
+        lineas = v.get('lineas') or [v['txt']]
+        for n, l in enumerate(lineas):
+            d.text((cx - v['f_'].getlength(l) / 2, cy - size * 0.6 + n * size * 1.05), l, font=v['f_'], fill=(255, 255, 255, al), stroke_width=max(2, size // 9), stroke_fill=(*INK, al))
+        if v['en']:
+            d.text((cx - v['f_en'].getlength(v['en']) / 2, cy + size * 0.5 + (len(lineas) - 1) * size * 1.05), v['en'], font=v['f_en'], fill=(255, 255, 255, al),
                    stroke_width=max(2, size_en // 7), stroke_fill=(*INK, al))
+    im.alpha_composite(layer)
+    return im
+
+
+def palabras(im, t, f):
+    """La frase clave arriba, palabra por palabra al ritmo de la voz: tinta (o roja si es un problema) con borde blanco,
+    cada palabra entra de golpe. Con ancla, una flechita baja a la pieza."""
+    W, H = im.size
+    for e in PALABRAS:
+        a, b = e['desde'], e['hasta']
+        if not (a - 0.05 <= t <= b): continue
+        fade = 1 - ease((t - (b - 0.15)) / 0.15)
+        if fade <= 0.01: continue
+        pals = e['texto'].split(); tt = e.get('tiempos') or [a + 0.12 * i for i in range(len(pals))]
+        col = ROJO if e.get('tipo') == 'problema' else INK
+        layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
+        x0, x1 = W * SEGURA[0], W * SEGURA[2]; size = int(W * 0.088)
+        while size > 10 and d.textlength(e['texto'], font=font(size)) > (x1 - x0): size -= 2
+        fnt = font(size); esp = d.textlength(' ', font=fnt); total = d.textlength(e['texto'], font=fnt)
+        x = (x0 + x1) / 2 - total / 2; y = H * (SEGURA[1] + 0.025)
+        for p, tp in zip(pals, tt):
+            w = d.textlength(p, font=fnt)
+            if t >= tp - 0.02:
+                k = golpe(t - tp + 0.02); al = int(255 * min(1.0, (t - tp + 0.02) / 0.06) * fade)
+                fs = font(max(10, int(size * (0.55 + 0.45 * k)))); ws = d.textlength(p, font=fs)
+                d.text((x + (w - ws) / 2, y + (size - fs.size) * 0.6), p, font=fs, fill=(*col, al), stroke_width=max(3, size // 8), stroke_fill=(255, 255, 255, al))
+            x += w + esp
+        en = INGLES.get(e['texto'].upper(), '')
+        if en and t >= tt[-1]:
+            fe = font(int(size * 0.6)); we = d.textlength(en, font=fe); al = int(255 * fade)
+            d.text(((x0 + x1) / 2 - we / 2, y + size * 1.2), en, font=fe, fill=(*col, al), stroke_width=max(2, size // 12), stroke_fill=(255, 255, 255, al))
+        pos = (e.get('pos') or {}).get(str(f))
+        if pos and t >= tt[-1]:
+            ax, ay = pos[0] * W, (1 - pos[1]) * H; start = ((x0 + x1) / 2, y + size * (1.95 if en else 1.35))
+            k2 = min(1.0, golpe((t - tt[-1]) * 0.8)); end = (start[0] + (ax - start[0]) * 0.9 * k2, start[1] + (ay - start[1]) * 0.9 * k2)
+            sw = max(3, size // 10); al = int(255 * fade)
+            flecha(d, start, end, sw + 6, (255, 255, 255, al)); flecha(d, start, end, sw, (*col, al))
         im.alpha_composite(layer)
     return im
 
@@ -140,7 +215,7 @@ def main():
         else: faltan += 1
         im = (last or Image.new('RGBA', (W, H), (0, 0, 0, 255))).copy()
         t = (i - 1) / FPS
-        im = letreros(etiquetas(im, t, i), t).convert('RGB').crop((0, 0, W2, H2))
+        im = palabras(letreros(etiquetas(im, t, i), t), t, i).convert('RGB').crop((0, 0, W2, H2))
         ff.stdin.write(im.tobytes())
         if i % 600 == 0: print(f'{i}/{N}', flush=True)
     ff.stdin.close(); ff.wait()

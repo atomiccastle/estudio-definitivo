@@ -46,7 +46,7 @@ car = PG.carro('carro', COL); car['raiz'].location = (-0.3, 0, 0)
 | `ayudas.py` | Tubos, piezas de revolución, resortes, texto 3D, flechas, dedo, chispas, corriente que se ve correr, mover / girar / esconder |
 | `formas.py` | Materiales transparentes y de gas, piezas recortadas de un contorno, prismas, `flujo()` (bolitas que recorren un camino), números, palomita, tache |
 | `animacion.py` | `Voz` (tiempos sacados de `words.json`), cámaras por ancho (`plano`), `resaltar`, `flecha`, `esconder`, `Giro`, `Claves` |
-| `movimiento.py` | Piezas con peso (`cae`, `caida`, `se_mece`, `resorte`, `amortigua`) y cámaras que no frenan en los cortes (`plano_vivo`). Ver «Movimiento» |
+| `movimiento.py` | Piezas con peso (`cae`, `caida`, `se_mece`, `resorte`, `amortigua`) cámaras que viajan y se detienen en la pieza (`recorrido`) y `revisar_que_se_vea`. Ver «Movimiento» |
 | `piezas_gasolina.py`, `ejemplos_gasolina.py` | Motor en corte, bujía, inyector, tanque con su bomba, catalizador, carro, botella; balanza, atomizador, jeringa, pedales, báscula |
 | `piezas_taladro.py`, `ejemplos_taladro.py` | Pila, imán, bobina, conmutador, armadura, escobillas, estator, mandril, taladro; muñecos, columpio, carrito, embudo, lápiz, contacto, clavija, aspiradora |
 | `registro.py` | La lista de todo (de aquí sale el catálogo) |
@@ -60,9 +60,24 @@ car = PG.carro('carro', COL); car['raiz'].location = (-0.3, 0, 0)
 El usuario lo pidió («que se vean con más motion») y aprobó la prueba de `ejemplo-movimiento/`.
 Antes, la cámara arrancaba y terminaba parada en cada plano: iba casi quieta en 2 de cada 3 segundos.
 
-1. **Las cámaras van con `plano_vivo`**, no con `plano`: pasan por 2 a 5 paradas sin detenerse y llegan al corte en movimiento.
-   Todas giran hacia el mismo lado (az siempre crece) y el ancho cambia bastante dentro del plano (de 1.5 a 3 veces).
-2. **La cámara sigue la acción:** en cada parada se mira lo que la voz nombra en ese segundo. Nunca se aleja de lo que se está explicando.
+1. **Cámara como Stupy Doo (desde el 5-dic-2026): `recorrido`, no `plano_vivo`.** Medido en sus videos:
+   la cámara **viaja rápido (0.7 a 1.3 s) a la pieza que nombra la voz y se queda quieta 1 a 2.5 s** mientras la pieza hace lo suyo.
+   - **Una sola toma por lugar:** sin cortes mientras se siga en el mismo aparato; solo se corta al cambiar de lugar (la puerta → la máquina).
+   - Cada parada va **en el segundo de la palabra** (`V.cuando('esa es la guia')`), nunca repartida a partes iguales en la escena.
+   - El objetivo es **la pieza misma** (`maq['guia']`, una lista de piezas) con un encuadre `'detalle' | 'cerca' | 'medio' | 'abierto'`:
+     la pieza nombrada **llena el cuadro**. Abre y cierra: de cerca a la pieza, se aleja para ver el aparato, vuelve a acercarse.
+   - **`revisar_que_se_vea(...)` antes de renderizar:** dice si la pieza queda fuera del centro, cortada, chica (menos de 30 % del cuadro) o tapada.
+     Todo lo que diga NO SE VE se corrige antes del borrador. Luego un cuadro de cada parada (`render_planos.py ... rangos=`).
+   - El gancho (primeros 3 s) puede seguir con `plano_vivo`: ahí manda la regla de acción desde el cuadro 1.
+   - **La pieza nombrada se enciende en naranja del logo** mientras la cámara la mira: `resaltar([pieza], t, t_siguiente, 0.6, NARANJA)`.
+     La máquina casi siempre es gris sobre gris; sin esto la pieza se pierde en el teléfono.
+   - **Nítido:** `recorrido(..., f=22.0)` en las tomas de cerca. Con f 11 todo lo de alrededor sale borroso y se ve sucio.
+   - **Abre y cierra:** al empezar cada parte (y antes de algo que pasa en otro punto del aparato) una parada `'abierto'` o de 0.3–0.4 m
+     con la máquina entera, y luego otra vez de cerca. Así siempre se sabe dónde está la pieza.
+   - **Un sonido en cada viaje:** `escribir_cues(efectos_fijos, sonidos_del_recorrido(VIAJE))` pone un «fuush» al salir y un clic suave al llegar; luego `node make-audio.js`.
+   - **En cada pausa la pieza hace algo** (calca, gira, baja, saca virutas). Si en una pausa no se mueve nada, se alarga o se mueve la animación, no la cámara.
+2. **Sin palabras clave ni subtítulos dibujados.** El 5-dic-2026 se probaron frases grandes arriba como Stupy Doo y el usuario dijo
+   «quítame los subtítulos, horrible». No se usa `exportar_palabras`. Las etiquetas con flecha de las piezas sí se quedan; los subtítulos van en el `.es.srt`.
 3. **Las piezas pesan:** llegan con `cae` (o `caida` / `resorte`), chocan en un segundo exacto y rebotan tantito. Nada entra flotando ni frena solo.
    Lo que recibe el golpe se mece (`se_mece`) y la cámara da una sacudidita (`golpes=[(t, 0.02 a 0.035)]`).
 4. **Antes de un golpe, un instante de impulso** (la pieza se hace tantito para atrás) y, entre golpe y golpe, un respiro: rápido, lento, rápido.
@@ -71,7 +86,7 @@ Antes, la cámara arrancaba y terminaba parada en cada plano: iba casi quieta en
 7. `configurar_render(MODO, barrido=True)`: el barrido de movimiento también sale en el borrador.
 8. Se sigue leyendo todo: si la pieza que se explica no se ve nítida al menos un segundo, se baja la velocidad ahí.
 
-Ejemplo corto: `ejemplo/animar.py`. Ejemplo completo: `../ejemplo-movimiento/animar.py` (un foquito que se arma, se prende y truena).
+Ejemplo corto: `ejemplo/animar.py`. Piezas con peso: `../ejemplo-movimiento/animar.py`. Cámara que viaja: `../plantilla-blender/animar.py` (busca `VIAJE`).
 Las luces puntuales que queden dentro de un vidrio llevan `visible_camera = visible_transmission = visible_glossy = False`, o se ve la bolita.
 
 ## Poly Haven: materiales y objetos de foto real (desde el 29-nov-2026)

@@ -40,6 +40,7 @@ def nueva_escena():
     sc = bpy.context.scene
     sc.render.fps = FPS
     sc.frame_start, sc.frame_end = 1, int(round(DUR * FPS))
+    sc.render.resolution_x, sc.render.resolution_y = 1440, 2560   # 9:16 desde el principio: las flechas, las palabras y revisar_que_se_vea miden en este cuadro
     sc.unit_settings.system = 'METRIC'; sc.unit_settings.scale_length = 1.0
     return sc
 

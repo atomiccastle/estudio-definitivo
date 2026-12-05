@@ -6,6 +6,7 @@ from comun_escena import *
 
 D2R = math.radians
 AMARILLO = (1.0, 0.578, 0.010)          # #FFC81A, el sello del canal
+NARANJA = (0.855, 0.254, 0.0044)        # #EE8A0E, el naranja del logo: la pieza que nombra la voz se enciende así
 TINTA = (0.012, 0.014, 0.02)            # #0D111D
 
 

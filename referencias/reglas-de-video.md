@@ -25,8 +25,17 @@ Salen de las notas de revisión de varios videos. Cumplirlas desde el primer bor
 
 ## 3. Cámara y ritmo
 **Movimiento** (con `codigo/biblioteca/movimiento.py`; reglas completas en «Movimiento» de `codigo/biblioteca/LEEME.md`; ejemplo en `codigo/ejemplo-movimiento/`):
-- Las cámaras van con `plano_vivo`: pasan por varias paradas sin detenerse y **llegan al corte en movimiento**. Con dos claves por plano, la cámara arranca y termina parada en cada corte y el video se siente quieto.
-- Todas giran hacia el mismo lado, y en cada parada miran lo que la voz nombra en ese segundo.
+- **La cámara viaja y se detiene** (`recorrido`): llega rápido (0.7 a 1.3 s) a la pieza que nombra la voz, en el segundo de esa palabra (`V.cuando`),
+  y se queda quieta 1 a 2.5 s mientras la pieza hace lo suyo. Así lo hacen los canales de este estilo que más crecen (medido en sus videos).
+- **Una sola toma por lugar:** sin cortes mientras se siga en el mismo aparato; solo se corta al cambiar de lugar.
+- El objetivo es la pieza misma con un encuadre `'detalle' | 'cerca' | 'medio' | 'abierto'`: **la pieza nombrada llena el cuadro**.
+- **`revisar_que_se_vea` antes de renderizar:** avisa si la pieza queda fuera del centro, cortada, chica o tapada. Nada de NO SE VE en el borrador; luego un cuadro de cada parada.
+- **La pieza nombrada se enciende** en el color de acento del canal mientras la cámara la mira (`resaltar(..., NARANJA)`): una máquina gris sobre gris no se distingue en el teléfono.
+- **Nítido de cerca:** `recorrido(..., f=22.0)`. **Abre y cierra:** una parada abierta con el aparato entero al empezar cada parte, y otra vez de cerca.
+- **Un sonido en cada viaje:** `sonidos_del_recorrido` pone un «fuush» al salir y un clic suave al llegar (`escribir_cues`, luego `node make-audio.js`).
+- **En cada pausa la pieza hace algo** (calca, gira, baja). Si no se mueve nada, se cambia la animación, no la cámara.
+- El gancho (primeros 3 s) puede ir con `plano_vivo`, la cámara que no se detiene: ahí manda la acción desde el cuadro 1.
+- Sin frases grandes ni subtítulos dibujados sobre el video (se probaron y se veían mal): los subtítulos van en un `.srt` activable. Las etiquetas con flecha de las piezas sí; si salen varias juntas, `componer.py` las pone en columna a un lado, sin taparlas.
 - Las piezas pesan: caen (`cae`), chocan en un segundo exacto, rebotan tantito y lo que recibe el golpe se mece (`se_mece`). La cámara da una sacudidita en el choque. Nada entra flotando.
 - Antes de un golpe, un instante de impulso; el aparato se arma en cascada, una pieza tras otra, al ritmo de la voz.
 - Cada choque con su sonido en ese mismo cuadro; los letreros entran de golpe cuando su pieza ya llegó.

@@ -17,7 +17,7 @@ SET = mesa_y_cuarto()
 from ayudas import *                 # después de nueva_escena(): las piezas crean sus materiales al importarse
 from formas import *
 from animacion import *             # Voz (tiempos de words.json), plano (cámaras por ancho), resaltar, flecha, Giro…
-from movimiento import *            # piezas con peso (cae, se_mece, resorte) y cámaras que no frenan en los cortes (plano_vivo): ver «Movimiento» en el LEEME de la biblioteca
+from movimiento import *            # piezas con peso (cae, se_mece, resorte), cámara que viaja a la pieza y se detiene (recorrido) y revisar_que_se_vea: ver «Movimiento» en el LEEME de la biblioteca
 # import piezas_gasolina as PG, piezas_taladro as PT, ejemplos_gasolina as EG, ejemplos_taladro as ET   # las piezas que hagan falta
 
 # ---------------------------------------------------------------- tiempos de la voz (segundos, de words.json)
@@ -34,10 +34,16 @@ cae(cubo, T_CHOCA, 0.12, gira=40)                            # cae con peso, reb
 
 # ---------------------------------------------------------------- planos de cámara
 CENTRO = Vector((0, 0, 30 * MM))
-SHOTS = [   # paradas: (segundo, punto que se mira, ancho que se ve en m, az, el). La cámara nunca se detiene y az siempre crece
-    plano_vivo([(0.0, CENTRO, 0.26, -124, 24), (T_CHOCA, CENTRO, 0.20, -114, 18), (DUR, CENTRO, 0.13, -90, 11)], golpes=[(T_CHOCA, 0.025)]),
-]
+# Como Stupy Doo: la cámara viaja rápido a la pieza que nombra la voz y se queda quieta mientras pasa la acción.
+# paradas: (segundo en que la voz la nombra, la pieza o un punto, encuadre 'detalle'|'cerca'|'medio'|'abierto' o ancho en m, az, el)
+VIAJE = [(0.0, CENTRO, 0.26, -124, 24), (T['nombre'], cubo, 'cerca', -110, 20)]
+SHOTS = [recorrido(VIAJE, fin=DUR, golpes=[(T_CHOCA, 0.025)], f=22.0)]     # f 22: nítido de cerca
 revisar_planos(SHOTS); planos(SHOTS)
+revisar_que_se_vea([(T['nombre'], cubo, None, 0, 0)])        # ¿la pieza nombrada llena el cuadro y nada la tapa? Corregir todo NO SE VE
+resaltar([cubo], T['nombre'], DUR, 0.6, NARANJA)              # la pieza que nombra la voz se enciende en el naranja del logo
+escribir_cues([[T['entra'] - 0.05, 'whoosh/fs-683101-quick-woosh.ogg', 0.3, 'cae el cubo'],
+               [T_CHOCA, 'impact/kenney-impact-impactsoft-heavy-000.ogg', 0.4, 'el cubo pega en la mesa']],
+              sonidos_del_recorrido(VIAJE))                   # un fuush en cada viaje de cámara y un clic al llegar → node make-audio.js
 
 # ---------------------------------------------------------------- etiquetas con flecha (componer.py las dibuja)
 A = {'cubo': ancla('cubo', cubo, (0, 0, 30))}                 # arriba del cubo
