@@ -1,5 +1,7 @@
 # Estudio Definitivo
 
+**Español** · [English](README.en.md)
+
 Una skill de Claude para hacer Shorts y reels en 3D que enseñan **cómo funciona un aparato por dentro**. Trae el proceso completo: tema, guion, voz, escena en Blender, sonido, miniatura, título, descripción y publicación.
 
 ## Instalar
