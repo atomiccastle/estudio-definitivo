@@ -5,11 +5,11 @@ Reglas para escribir y revisar cada guion. Salen de 85 Shorts de 3 canales que e
 Antes del primer guion, pregúntale al usuario de qué trata su canal, a quién le habla y cómo quiere sonar. Estas reglas están hechas para Shorts de menos de 3 minutos, de tú y en español de Latinoamérica.
 
 ## Contenido
-1. Las reglas nuevas (A a G) · 2. Lo que sí sirve · 3. Lo que no sirve · 4. La estructura · 5. Los arquetipos · 6. Lista de revisión · 7. Cómo se trabaja un guion y qué se entrega
+1. Las reglas nuevas (A a J) · 2. Lo que sí sirve · 3. Lo que no sirve · 4. La estructura · 5. Los arquetipos · 6. Lista de revisión · 7. Cómo se trabaja un guion y qué se entrega
 
 ---
 
-## Las reglas nuevas (A a G)
+## Las reglas nuevas (A a J)
 
 **A. No repetir el mismo gancho de un video a otro.**
 - Por qué: dos guiones seguidos con «Si [conectas algo], ya tienes [el aparato]» se sienten iguales. La regla 4 sigue siendo una opción, pero no dos veces seguidas.
@@ -48,6 +48,26 @@ Antes del primer guion, pregúntale al usuario de qué trata su canal, a quién 
 - Cómo: revisa qué sacaron los canales parecidos en las últimas 2 semanas. Si alguien ya sacó la misma pieza o ángulo, toma **otra pieza** del mismo aparato.
 
 **G. Algo cambia en pantalla cada 2 a 3 segundos.** *(Por probar.)* La cámara se mueve, entra una pieza o un letrero, o hay un corte. Nada de planos quietos de más de 3 s.
+
+**H. La prueba sin sonido: en los primeros 3 segundos, a algo conocido le pasa algo inesperado.** *(Por probar.)*
+- Por qué: en los videos propios que pegaron, sin oír nada se ve una acción completa con su resultado (la moneda entra y le cortan el hilo; tapan el agujero y se van los bajos). En casi todos los que no pegaron no pasa nada que se entienda en esos segundos: objetos parados o una pieza en la mesa.
+- Cómo:
+  1. Antes de escribir la narración, se escriben 3 renglones: **Sin sonido:** *(1)* qué objeto conocido se ve, *(2)* qué le hacen, *(3)* qué pasa que no te esperabas. Si el 3 no existe, o hay que saber del tema para entenderlo, ese gancho no sirve.
+  2. La primera frase dice **esa** acción: «A la moneda con hilo, la máquina de refrescos le corta el hilo». No es una opinión, una cifra ni un «no es para…»: los inicios que negaban o abrían con una cifra fueron los peores en todas las redes.
+  3. Se proponen 3 ganchos distintos y se escoge el que mejor pasa la prueba.
+  4. La pregunta 4 de la regla E solo es «sí» con estos 3 renglones llenos.
+  5. En la animación, la cámara se queda en un solo lugar en los primeros 8 segundos (un cambio de lugar como máximo). Un inicio que brincó 5 veces de lugar perdió a casi todos.
+
+**I. En los primeros 15 segundos no se cambia de tema ni se da clase.** *(Por probar.)*
+- Por qué: un video que prometía una cosa y en la segunda frase hablaba de otra solo regresó a su promesa casi al final, cuando ya quedaba muy poca gente.
+- Cómo: la segunda frase contesta en corto por qué pasó lo del gancho. La teoría (cómo es una cerradura, qué es una bacteria) entra después, cuando algo falla y hace falta saberla. Cada parte explica la promesa del gancho; la que no, se quita aunque sea interesante.
+
+**J. El final empata con el inicio, para que el video vuelva a empezar sin que se note.** *(Por probar. Sube la regla 19.)*
+- Por qué: en la curva de retención del mejor video propio se pierde un buen pedazo de la gente en los últimos 6 segundos: el cierre suena a final y se van antes de que el video se repita. Al principio la curva pasa del 100 %: cuando el video vuelve a empezar, se suma.
+- Cómo:
+  1. La última frase acaba en algo que lleva a la primera, sin despedirse (la regla 18 sigue).
+  2. El último plano acaba en el mismo lugar y encuadre que el primer cuadro del gancho, con las piezas como estaban.
+  3. Nada de silencio ni de música que se apaga al final: la voz llega hasta el último cuadro.
 
 ---
 
@@ -136,7 +156,7 @@ Cada regla trae: la regla, por qué (la prueba) y un ejemplo. Los ejemplos con d
 - Ejemplo: «Y eso que cuelga de tu cable ya no es una caja negra: es un cargador completo.»
 - Ojo: no uses los cierres que son marca de otro creador.
 
-**19. La última frase empalma con la primera, para que el video vuelva a empezar sin que se note.** *(por probar)*
+**19. La última frase empalma con la primera, para que el video vuelva a empezar sin que se note.** *(Ahora es la regla J.)*
 - Por qué: solo lo hace Desarmado (6 de 15). Es un estilo de un canal, no del formato.
 - Ejemplo: si el video termina en «…y la próxima vez que lo conectes a la pared», al volver a empezar se oye «Si conectas tu laptop directo a la pared…».
 
@@ -314,6 +334,9 @@ Todas las respuestas tienen que ser «sí» antes de entregar el guion. Las preg
 24. ¿Ningún rival sacó esta misma pieza o ángulo en las últimas 2 semanas? (regla F)
 25. ¿El primer cuadro causa un «¿qué es eso?» en el primer segundo y medio, de preferencia enseñando el resultado de la pieza (adelanto)? (reglas A y E)
 26. ¿En la animación cambia algo cada 2 a 3 segundos, sin planos quietos de más de 3 s? (regla G)
+27. ¿Los 3 renglones «Sin sonido» están llenos, la primera frase dice esa acción (sin negar ni abrir con una cifra) y la cámara se queda en un lugar los primeros 8 s? (regla H)
+28. ¿La segunda frase sigue la promesa de la primera, y en los primeros 15 segundos no hay clase ni otro tema? (regla I)
+29. ¿La última frase y el último plano llevan al primer cuadro, para que el video vuelva a empezar sin que se note? (regla J)
 
 ---
 

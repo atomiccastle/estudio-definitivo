@@ -1,7 +1,7 @@
 # Catálogo de la biblioteca del canal
 
-Hecho por `tools/hoja_catalogo.py` el 2026-11-25. No se edita a mano: la lista vive en `registro.py`.
-44 piezas listas para traer. Hojas de fotos: `catalogo/hoja_0.jpg`, `catalogo/hoja_1.jpg`. Cómo se usa: `LEEME.md`.
+Hecho por `tools/hoja_catalogo.py` el 2026-12-07. No se edita a mano: la lista vive en `registro.py`.
+46 piezas listas para traer. Hojas de fotos: `catalogo/hoja_0.jpg`, `catalogo/hoja_1.jpg`. Cómo se usa: `LEEME.md`.
 
 ## Motor de gasolina y el camino de la gasolina
 
@@ -78,6 +78,22 @@ Módulo `ayudas.py` (se trae con `from ayudas import *`).
 | <img src="catalogo/flecha_curva.jpg" width="110"> | **flecha_curva**<br>de «Las chispas de tu taladro» | `flecha_curva(n, 30, 20, 300, (0, 0, 0), col, mat_luz('flechac_' + n, AMARILLO, 3.2), grueso=1.6, eje='y')` | 61 · 9 · 64<br>2 objetos | el vacío del que cuelga todo | Flecha en arco (para «gira hacia allá») de radio R (mm), de a0 a a1 grados alrededor del eje, centrada en cen (mm). |
 | <img src="catalogo/chispas.jpg" width="110"> | **chispas**<br>de «Las chispas de tu taladro» | `chispero(n, None, (0, 0, 20), [(0.0, 9.0, 1.2)], col, n=8, radio=10.0, tam=2.4, luz=0.25, dir_=(0, -0.6, 1))` | 33 · 22 · 30<br>8 objetos | el vacío del que cuelga todo | Chispitas azules que saltan en cen (mm, local a padre) durante los tramos [(t0, t1, fuerza 0–1.5)]. Son n rayitas que cambian de lugar cada cuadro, y una luz chiquita que parpadea con ellas. cada=2: un cuadro sí y uno no. Chispitas azules que saltan durante sus tramos, con su luz. |
 
+## Manos de piel
+
+Módulo `mano_piel.py` (se trae con `import mano_piel as MP`).
+
+| Foto | Pieza | Se arma con | Tamaño en mm (x · y · z) | Devuelve | Notas |
+|---|---|---|---|---|---|
+| <img src="catalogo/mano_de_piel.jpg" width="110"> | **mano_de_piel**<br>de «La esquina sin escuadra» | `MP.mano(n, col, pose='abierta', largo_brazo=180)` | 142 · 95 · 377<br>7 objetos | dict: raiz | Devuelve dict: raiz. Deja vacíos <name>_dedo0..3 (índice a meñique) y <name>_pulgar en las yemas. abre (mm): con una pose de agarre medido ('pinza_puno', 'llave'), cuánto queda libre entre el índice y el pulgar; pinza(d) dice dónde. muneca_dobla (grados): dobla la muñeca; + hacia la palma, − hacia el dorso (el antebrazo sube cuando los dedos bajan a la mesa). Mano derecha de una sola piel con su manga. Poses en POSES (abierta, empuja, agarra, puno, pinza_puno, pinza_alta, llave, placa). Para agarrar algo, mejor mano_que_agarra. |
+
+## Manos que agarran sin atravesar nada
+
+Módulo `manos.py` (se trae con `import manos as MN`).
+
+| Foto | Pieza | Se arma con | Tamaño en mm (x · y · z) | Devuelve | Notas |
+|---|---|---|---|---|---|
+| <img src="catalogo/mano_que_agarra.jpg" width="110"> | **mano_que_agarra**<br>de «El candado de maleta» | `MN.nueva_mano(n, 8.0, col, largo_brazo=180)` | 118 · 251 · 278<br>7 objetos | dict: raiz, pinza | Una mano que sostiene algo de `hueco` mm de grueso (poses de mano_piel.POSES: pinza_puno, pinza_alta para 14 mm o más, llave, placa…). Se arma, se mide el hueco que le quedó en la malla y, si no es el pedido, se rehace una vez con la diferencia. guante: material del guante (la piel se cambia por él). manga: material de la manga. muneca: grados que se dobla la muñeca (para que el antebrazo salga del cuadro). El hueco nunca baja de 3 mm: con menos, las dos yemas se pegan al remallar la piel. Hecha al grueso de lo que sostiene (8 mm aquí). agarra(m, punto, eje, brazo, estorbos) la acomoda sin atravesar nada y revisa_manos() lo vuelve a medir ya animado. |
+
 ## Números, marcas y cosas que fluyen
 
 Módulo `formas.py` (se trae con `from formas import *`).
@@ -106,7 +122,6 @@ Siguen dentro del archivo de su video. Se pasan a la biblioteca cuando un video 
 | Pieza | Dónde está | Funciones |
 |---|---|---|
 | lata de refresco (con lengüeta, tapa que se abre, líquido y etiqueta) | `hoyito-lata/animar.py` | lata, lengueta_nueva, tapa_abierta, lata_logo, liquido_medio |
-| mano que agarra | `hoyito-lata/animar.py` | mano_agarra |
 | popote, clavo, llave del domo, tapitas regadas | `hoyito-lata/animar.py` | mat_popote, clavo, llave_domo, regar_tapitas |
 | máquina de garra, peluches, moneda, palanca y botón | `garra-peluches/animar.py` | peluche, moneda, palanca_a, apretar_boton |
 | bocina con caja de madera, cono, imán y bobina | `agujero-bocina/bocina.py` | todo el archivo (se corre aparte y guarda bocina.blend) |

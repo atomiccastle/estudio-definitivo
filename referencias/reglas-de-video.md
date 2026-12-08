@@ -69,6 +69,12 @@ El logo y el nombre del canal van en un objeto que salga varias veces (`calcoman
 2. Una foto de prueba de todas las piezas juntas.
 3. La animación aparte (`animar.py`), con los tiempos de `words.json`.
 4. Un cuadro de cada plano (`tools/planos.py`), corregido en 3 o 4 pasadas: encuadres, dedos que tapan, flechas de punta, piezas escondidas.
+5. Los cortes contados: uno por cada cambio de lugar, ninguno más, y `revisar_que_se_vea` (de `movimiento.py`) sin ningún «NO SE VE». En los primeros 8 s, un cambio de lugar como máximo.
+6. Toda mano que agarra algo se hace con `nueva_mano()` y `agarra()` de `manos.py`, y `revisa_manos()` no da ningún ATRAVIESA en todo el movimiento.
+7. Los tiempos sin correr y sin cuadros prestados: si la tabla del guion no coincide con la voz, salen escenas de menos de un segundo que se ven como parpadeos. Primero se arreglan los tiempos; no se renderiza así.
+8. Ya renderizado, `tools/buscar_parpadeos.py frames_borrador` sin ningún parpadeo antes de armar el borrador.
+9. El último plano acaba en el mismo lugar y encuadre que el primer cuadro (regla J del guion).
+La lista completa, con el porqué de cada punto, está en «Antes de cada borrador» de `codigo/biblioteca/LEEME.md`.
 
 Un video completo de ejemplo está en `codigo/ejemplo-video/` (10 segundos con el movimiento nuevo en `codigo/ejemplo-movimiento/`); el machote para empezar, en `codigo/plantilla-blender/`.
 

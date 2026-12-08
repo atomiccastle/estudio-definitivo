@@ -7,8 +7,9 @@ import registro
 CAT = os.path.join(B, 'catalogo'); D = json.load(open(os.path.join(CAT, 'datos.json'), encoding='utf-8'))
 NOMBRE = {'piezas_gasolina': 'Motor de gasolina y el camino de la gasolina', 'ejemplos_gasolina': 'Ejemplos de casa (gasolina)',
           'piezas_taladro': 'Motor eléctrico y taladro', 'ejemplos_taladro': 'Ejemplos de casa (taladro)',
-          'ayudas': 'Manos, flechas y chispas', 'formas': 'Números, marcas y cosas que fluyen'}
-ALIAS = {'piezas_gasolina': 'PG', 'ejemplos_gasolina': 'EG', 'piezas_taladro': 'PT', 'ejemplos_taladro': 'ET', 'ayudas': '', 'formas': ''}
+          'ayudas': 'Manos, flechas y chispas', 'mano_piel': 'Manos de piel', 'manos': 'Manos que agarran sin atravesar nada',
+          'formas': 'Números, marcas y cosas que fluyen'}
+ALIAS = {'piezas_gasolina': 'PG', 'ejemplos_gasolina': 'EG', 'piezas_taladro': 'PT', 'ejemplos_taladro': 'ET', 'ayudas': '', 'mano_piel': 'MP', 'manos': 'MN', 'formas': ''}
 
 # ---------------------------------------------------------------- hojas de fotos
 try: F = ImageFont.truetype(os.path.join(B, 'fuentes', 'Nunito.ttf'), 17)

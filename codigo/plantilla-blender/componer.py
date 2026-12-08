@@ -57,6 +57,20 @@ def golpe(x):
     return 1 - math.exp(-x * 13) * math.cos(x * 17)
 
 
+def _que_quepa(v, espacio, W):
+    """El letrero v cabe en `espacio` px de ancho: si no cabe, va en dos renglones (cortado donde queden más parejos); si aún no cabe,
+    más chico (nunca menos de 4 % del ancho). Nota del 7-dic-2026: «las letras se salen de la pantalla» (un letrero largo, solo, no se ajustaba)."""
+    k = max(1.0, 1 / max(0.05, v['pop']))   # se decide con el letrero a su tamaño completo: si no, cambiaría de renglones mientras entra
+    v['lineas'] = [v['txt']]
+    if v['tw'] * k > espacio and ' ' in v['txt']:
+        ps = v['txt'].split(); cortes = [(' '.join(ps[:n]), ' '.join(ps[n:])) for n in range(1, len(ps))]
+        v['lineas'] = list(min(cortes, key=lambda c: max(v['f_'].getlength(c[0]), v['f_'].getlength(c[1]))))
+    ancho = lambda: max(max(v['f_'].getlength(l) for l in v['lineas']), v['f_en'].getlength(v['en']) if v['en'] else 0)
+    while ancho() * k > espacio and v['size'] * k > W * 0.04:
+        v['size'] = int(v['size'] * 0.94); v['size_en'] = max(8, int(v['size'] * 0.62)); v['f_'], v['f_en'] = font(v['size']), font(v['size_en'])
+    v['tw'] = ancho(); v['h'] = v['size'] * 1.05 * len(v['lineas']) + (v['size_en'] * 1.15 if v['en'] else 0)
+
+
 def etiquetas(im, t, f):
     """Etiquetas con flecha. Si dos o más salen a la vez y sus piezas están cerca (5-dic-2026: las tres llaves se enciman),
     van en una columna del mismo lado, cada una a la altura de su pieza y separadas entre sí: las flechas no se cruzan."""
@@ -76,7 +90,7 @@ def etiquetas(im, t, f):
             xs = [p[0] for p in e['pos'].values() if p]; e['lado'] = -1 if sum(xs) / len(xs) > 0.5 else 1
         f_, f_en = font(size), font(size_en)
         tw = max(f_.getlength(txt), f_en.getlength(en) if en else 0)
-        vis.append(dict(e=e, txt=txt, en=en, size=size, size_en=size_en, f_=f_, f_en=f_en, tw=tw, al=al, k2=k2,
+        vis.append(dict(e=e, txt=txt, en=en, size=size, size_en=size_en, f_=f_, f_en=f_en, tw=tw, al=al, k2=k2, pop=pop,
                         ax=pos[0] * W, ay=(1 - pos[1]) * H, h=size * 1.05 + (size_en * 1.15 if en else 0)))
     if not vis: return im
     x_lo, x_hi, y_lo, y_hi = W * SEGURA[0], W * SEGURA[2], H * (SEGURA[1] + 0.05), H * (SEGURA[3] - 0.06)
@@ -85,15 +99,7 @@ def etiquetas(im, t, f):
         a_lo, a_hi = min(v['ax'] for v in vis), max(v['ax'] for v in vis)
         side = -1 if a_lo - x_lo >= x_hi - a_hi else 1
         espacio = (a_lo - W * 0.035 - x_lo) if side < 0 else (x_hi - a_hi - W * 0.035)
-        for v in vis:                   # si no cabe, en dos renglones; si aún no cabe, más chica (nunca menos de 4 % del ancho)
-            v['lineas'] = [v['txt']]
-            if v['tw'] > espacio and ' ' in v['txt']:
-                ps = v['txt'].split(); cortes = [(' '.join(ps[:n]), ' '.join(ps[n:])) for n in range(1, len(ps))]
-                v['lineas'] = list(min(cortes, key=lambda c: max(v['f_'].getlength(c[0]), v['f_'].getlength(c[1]))))
-            ancho = lambda: max(max(v['f_'].getlength(l) for l in v['lineas']), v['f_en'].getlength(v['en']) if v['en'] else 0)
-            while ancho() > espacio and v['size'] > W * 0.04:
-                v['size'] = int(v['size'] * 0.94); v['size_en'] = max(8, int(v['size'] * 0.62)); v['f_'], v['f_en'] = font(v['size']), font(v['size_en'])
-            v['tw'] = ancho(); v['h'] = v['size'] * 1.05 * len(v['lineas']) + (v['size_en'] * 1.15 if v['en'] else 0)
+        for v in vis: _que_quepa(v, espacio, W)   # si no cabe, en dos renglones; si aún no cabe, más chica
         borde = (a_lo - W * 0.035) if side < 0 else (a_hi + W * 0.035)
         vis.sort(key=lambda v: v['ay']); gap = H * 0.015
         cys = [vis[0]['ay']]
@@ -107,9 +113,10 @@ def etiquetas(im, t, f):
     else:
         for v in vis:
             side = v['e']['lado']
+            _que_quepa(v, x_hi - x_lo, W)   # un letrero solo tampoco se sale de la zona segura
             v['cx'] = min(max(v['ax'] + side * W * 0.16, v['tw'] / 2 + x_lo), x_hi - v['tw'] / 2)
             v['cy'] = min(max(v['ay'] - H * 0.16, y_lo), y_hi)
-            v['start'] = (v['cx'], v['cy'] + v['size'] * 0.55 + (v['size_en'] * 1.15 if v['en'] else 0))
+            v['start'] = (v['cx'], v['cy'] + v['size'] * 0.55 + v['size'] * 1.05 * (len(v['lineas']) - 1) + (v['size_en'] * 1.15 if v['en'] else 0))
     layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
     for v in vis:                       # primero todas las flechas, encima todos los textos: ninguna flecha tapa una letra
         al, start = v['al'], v['start']; sw = max(3, v['size'] // 9)

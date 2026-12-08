@@ -53,7 +53,18 @@ car = PG.carro('carro', COL); car['raiz'].location = (-0.3, 0, 0)
 | `calcar.py` | Calcar una foto de referencia: `camara_ref` (la cámara como la de la foto), `luz_pareja` y `foto_ref` (render del mismo tamaño que la foto). El método: `CALCAR_REFERENCIA.md` |
 | `tools/comparar_ref.py` | La hoja foto contra modelo: lado a lado, encimadas, las orillas de la foto en naranja y los colores de cada una (con `.venv`, fuera de Blender) |
 | `tools/render_planos.py` | Renderiza un video plano por plano, cargando solo lo que sale en cada uno. Lo usan los botones «Crear borrador» y «Empezar render» del Video Hub. Antes, `animar.py -- borrador` (o `final`) guarda la escena |
+| `mano_piel.py`, `manos.py` | Manos que agarran sin atravesar nada (7-dic-2026, «El candado de maleta»): `nueva_mano()` hecha al grueso de lo que sostiene, `agarra()` la acomoda en la postura que no atraviesa (malla contra malla) y `revisa_manos()` vuelve a medir ya animado. Toda mano que agarre algo va así, no a ojo. Ejemplo: `candado-de-maleta/animar.py` |
+| `tools/buscar_parpadeos.py` | Antes de armar cada borrador: busca cuadros sueltos (parpadeos) y cuenta los cortes en `frames_borrador` (con `.venv`). Si sale un parpadeo, no se arma el borrador |
 | `polyhaven.py` | Fondos de luz (HDRI), texturas y modelos escaneados de Poly Haven, bajados una vez a `polyhaven/` (ver abajo) |
+
+## Antes de cada borrador (7-dic-2026)
+
+El borrador del candado salió con 14 notas por saltarse esto. Antes de renderizar:
+1. **Cortes:** una sola toma por lugar (ver «Movimiento»). Se cuentan: uno por cada cambio de lugar, ninguno más.
+2. **`revisar_que_se_vea`** sin ningún «NO SE VE».
+3. **Manos:** `revisa_manos()` de `manos.py` sin ningún ATRAVIESA.
+4. **Tiempos:** ninguna escena con el tiempo corrido y **nunca un cuadro prestado** (un cuadro de una escena metido en otra para la hoja de cuadros sale como parpadeo). Si `escenas.json` trae escenas de menos de 0.8 s, primero se corrige la tabla del guion y se vuelve a «Armar escenas».
+5. Después de renderizar: `tools/buscar_parpadeos.py frames_borrador` sin ningún parpadeo, y luego `componer.py borrador`.
 
 ## Movimiento (todos los videos nuevos, desde el 4-dic-2026)
 

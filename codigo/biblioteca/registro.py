@@ -47,6 +47,8 @@ PIEZAS = [
     ('aspiradora', 'ejemplos_taladro', "aspiradora(n, col)", TAL, 'El cuerpo es rojo: cambiarle el color antes de usarla (el rojo no va en el canal).'),
     # ---- manos, marcas y efectos
     ('dedo', 'ayudas', "dedo(n, col)", 'El hoyito de tu lata', 'orienta(dedo, hacia, uña) lo apunta.'),
+    ('mano_de_piel', 'mano_piel', "mano(n, col, pose='abierta', largo_brazo=180)", 'La esquina sin escuadra', 'Mano derecha de una sola piel con su manga. Poses en POSES (abierta, empuja, agarra, puno, pinza_puno, pinza_alta, llave, placa). Para agarrar algo, mejor mano_que_agarra.'),
+    ('mano_que_agarra', 'manos', "nueva_mano(n, 8.0, col, largo_brazo=180)", 'El candado de maleta', 'Hecha al grueso de lo que sostiene (8 mm aquí). agarra(m, punto, eje, brazo, estorbos) la acomoda sin atravesar nada y revisa_manos() lo vuelve a medir ya animado.'),
     ('flecha', 'ayudas', "flecha3d(n, (0, 0, 0), (0, 0, 1), 60, col, mat_luz('flecha_' + n, AMARILLO, 3.2), grueso=1.6)", TAL, 'animacion.flecha() la hace crecer y la esconde sola.'),
     ('flecha_curva', 'ayudas', "flecha_curva(n, 30, 20, 300, (0, 0, 0), col, mat_luz('flechac_' + n, AMARILLO, 3.2), grueso=1.6, eje='y')", TAL, ''),
     ('numero', 'formas', "numero(n, '10', 40, (0, 0, 0), col, None, rot=(1.5708, 0, 0), extrude=1.0)", GAS, ''),
@@ -68,7 +70,6 @@ AYUDAS = [
 # Piezas de videos viejos que todavía viven dentro de su animar.py (un solo archivo largo). Se pasan a la biblioteca cuando se necesiten.
 PENDIENTES = [
     ('lata de refresco (con lengüeta, tapa que se abre, líquido y etiqueta)', 'hoyito-lata/animar.py', 'lata, lengueta_nueva, tapa_abierta, lata_logo, liquido_medio'),
-    ('mano que agarra', 'hoyito-lata/animar.py', 'mano_agarra'),
     ('popote, clavo, llave del domo, tapitas regadas', 'hoyito-lata/animar.py', 'mat_popote, clavo, llave_domo, regar_tapitas'),
     ('máquina de garra, peluches, moneda, palanca y botón', 'garra-peluches/animar.py', 'peluche, moneda, palanca_a, apretar_boton'),
     ('bocina con caja de madera, cono, imán y bobina', 'agujero-bocina/bocina.py', 'todo el archivo (se corre aparte y guarda bocina.blend)'),

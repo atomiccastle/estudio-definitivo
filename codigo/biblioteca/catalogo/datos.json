@@ -629,6 +629,40 @@
   ]
  },
  {
+  "clave": "mano_de_piel",
+  "modulo": "mano_piel",
+  "llamada": "mano(n, col, pose='abierta', largo_brazo=180)",
+  "video": "La esquina sin escuadra",
+  "nota": "Mano derecha de una sola piel con su manga. Poses en POSES (abierta, empuja, agarra, puno, pinza_puno, pinza_alta, llave, placa). Para agarrar algo, mejor mano_que_agarra.",
+  "ok": true,
+  "firma": "mano(name, col, pose='abierta', m_manga=None, largo_brazo=520, abre=None, muneca_dobla=0.0)",
+  "doc": "Devuelve dict: raiz. Deja vacíos <name>_dedo0..3 (índice a meñique) y <name>_pulgar en las yemas. abre (mm): con una pose de agarre medido ('pinza_puno', 'llave'), cuánto queda libre entre el índice y el pulgar; pinza(d) dice dónde. muneca_dobla (grados): dobla la muñeca; + hacia la palma, − hacia el dorso (el antebrazo sube cuando los dedos bajan a la mesa).",
+  "devuelve": "dict: raiz",
+  "objetos": 7,
+  "tam_mm": [
+   142,
+   95,
+   377
+  ]
+ },
+ {
+  "clave": "mano_que_agarra",
+  "modulo": "manos",
+  "llamada": "nueva_mano(n, 8.0, col, largo_brazo=180)",
+  "video": "El candado de maleta",
+  "nota": "Hecha al grueso de lo que sostiene (8 mm aquí). agarra(m, punto, eje, brazo, estorbos) la acomoda sin atravesar nada y revisa_manos() lo vuelve a medir ya animado.",
+  "ok": true,
+  "firma": "nueva_mano(nombre, hueco, col, pose='pinza_puno', muneca=-55.0, guante=None, manga=None, largo_brazo=900)",
+  "doc": "Una mano que sostiene algo de `hueco` mm de grueso (poses de mano_piel.POSES: pinza_puno, pinza_alta para 14 mm o más, llave, placa…). Se arma, se mide el hueco que le quedó en la malla y, si no es el pedido, se rehace una vez con la diferencia. guante: material del guante (la piel se cambia por él). manga: material de la manga. muneca: grados que se dobla la muñeca (para que el antebrazo salga del cuadro). El hueco nunca baja de 3 mm: con menos, las dos yemas se pegan al remallar la piel.",
+  "devuelve": "dict: raiz, pinza",
+  "objetos": 7,
+  "tam_mm": [
+   118,
+   251,
+   278
+  ]
+ },
+ {
   "clave": "flecha",
   "modulo": "ayudas",
   "llamada": "flecha3d(n, (0, 0, 0), (0, 0, 1), 60, col, mat_luz('flecha_' + n, AMARILLO, 3.2), grueso=1.6)",
